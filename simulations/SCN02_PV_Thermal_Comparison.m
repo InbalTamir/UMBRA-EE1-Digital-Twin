@@ -33,7 +33,14 @@ for w=1:3
 end
 subplot(3,2,5); xlabel('Mission time [min]'); subplot(3,2,6); xlabel('Mission time [min]');
 disp(R);
-assert(max(abs(R.Fixed25_Wh-[42.2447063248;76.60317578125;79.6039981771]))<1e-5,'Fixed-temperature regression failed');
+% Compare against the actual historical weather-integration output, not sweep values.
+ref=readtable(fullfile(root,'results','SCN02_Weather_Integration.csv'),'TextType','string');
+for w=1:3
+ old=ref.PV_Wh(ref.Weather==labels(w) & ref.Case=="Mid");
+ assert(isscalar(old),'Missing historical reference');
+ fprintf('%s fixed-temperature residual: %.12g Wh\n',labels(w),R.Fixed25_Wh(w)-old);
+ assert(abs(R.Fixed25_Wh(w)-old)<1e-6,'Fixed-temperature regression failed');
+end
 fprintf('PASS: thermal sanity tests and fixed-temperature regression.\n');
 % Weather wind is not relative airflow over wing. No altitude or attitude correction.
 % Keep gamma and reference efficiency unchanged to isolate thermal effects.
