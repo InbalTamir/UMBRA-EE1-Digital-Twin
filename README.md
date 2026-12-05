@@ -35,3 +35,12 @@ Before running `models/fetch_tomorrow_weather.m`, set the local environment vari
 
 ## Next work
 Develop PV/environment and battery/energy improvements in separate branches from updated main. Preserve existing regression evidence. Coordinate interfaces and integrate after individual tests. Actual component limits, thermal/SOH models, full dynamic energy conservation and hardware validation remain open.
+
+## Environmental PV upgrade — 2026-12-05
+The three weather-driven SCN-02 scripts now default to `pvMode="environment"`; select `legacy` to reproduce the original fixed-temperature calculation. Original results remain preserved; updated energy results use the suffix `_Environment`.
+
+New reusable functions in `models/pv/`: `pv_cell_temperature.m` (NOCT-anchored thermal proxy), `pv_effective_irradiance.m` (solar geometry and estimated direct/diffuse plane irradiance), `flight_environment.m` (altitude temperature/density and wind triangle), `pv_environment_power.m` (composition), `scn02_weather_pv.m` (weather adapter).
+
+Independent comparison scripts in `simulations/`: `SCN02_PV_Thermal_Comparison.m`, `SCN02_PV_Irradiance_Comparison.m`, `SCN02_Flight_Environment_Comparison.m`, `SCN02_PV_Environment_Integration.m`. All were run successfully in MATLAB, as were the three updated central energy scripts (12/12, 324/324, 12/12 provisional screens). See [environmental upgrade results](results/SCN02_Environmental_Upgrade_Results.md).
+
+Central simulations use horizontal geometry at weather reference height, with weather wind as thermal proxy. Altitude/attitude sensitivity is tested separately. Actual flight cooling, altitude irradiance, propulsion coupling, component limits and validation remain open. These are simulated results, not flight qualification.
