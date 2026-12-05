@@ -3,7 +3,7 @@ clear; clc; close all;
 root = fileparts(fileparts(mfilename('fullpath')));
 s = jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'));
-files = ["weather_tlv_worstcase_51226_24h.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
+files = ["weather_worstcase_5dec26.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
 labels = ["No Solar","Worst Case","Nominal","Sunny"];
 startHour = 12; % local clock, illustrative common departure
 ph = s.phases;
