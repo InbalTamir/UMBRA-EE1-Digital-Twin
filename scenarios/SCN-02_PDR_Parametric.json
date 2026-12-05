@@ -1,0 +1,79 @@
+{
+  "id": "SCN-02",
+  "version": "0.1",
+  "status": "Mock",
+  "description": "Illustrative flight profile; durations not approved. Separate from 24h forecast horizon.",
+  "dt_s": 0.1,
+  "pv": {
+    "area_m2": 0.6,
+    "efficiency": 0.25,
+    "mppt_efficiency": 0.95,
+    "cell_temperature_C": 25,
+    "temperature_coefficient_per_C": -0.004
+  },
+  "battery": {
+    "nominal_energy_Wh": 400,
+    "initial_soc_pct": 100,
+    "reserve_soc_pct": 20
+  },
+  "loads": {
+    "avionics_W": 35,
+    "auxiliary_W": 5
+  },
+  "environment": {
+    "constant_irradiance_W_m2": 0
+  },
+  "phases": [
+    {
+      "name": "Takeoff",
+      "duration_s": 30,
+      "propulsion_W": [
+        900,
+        1050,
+        1200
+      ]
+    },
+    {
+      "name": "Climb",
+      "duration_s": 120,
+      "propulsion_W": [
+        500,
+        650,
+        800
+      ]
+    },
+    {
+      "name": "Cruise",
+      "duration_s": 1800,
+      "propulsion_W": [
+        100,
+        200,
+        300
+      ]
+    },
+    {
+      "name": "Glide",
+      "duration_s": 120,
+      "propulsion_W": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "ApproachLanding",
+      "duration_s": 60,
+      "propulsion_W": [
+        100,
+        200,
+        300
+      ]
+    }
+  ],
+  "provenance": {
+    "propulsion": "BL-0.3 v1.3 ranges as recorded in preliminary audit; landing and glide assumed",
+    "durations": "Illustrative EE-1 assumptions, pending ME-4",
+    "irradiance": "Zero solar input for initial conservative screening, not weather forecast",
+    "other": "SCN-01 mock parameters; no calibrated battery or propulsion map"
+  }
+}
