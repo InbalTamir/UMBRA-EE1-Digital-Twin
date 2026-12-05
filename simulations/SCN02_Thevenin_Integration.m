@@ -3,7 +3,7 @@ clear; clc; close all;
 root=fileparts(fileparts(mfilename('fullpath')));
 s=jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'),fullfile(root,'models','battery'));
-files=["weather_tlv_worstcase_51226_24h.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
+files=["weather_worstcase_5dec26.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
 labels=["No Solar","Worst Case","Nominal","Sunny"]; cases=["Low","Mid","High"];
 p=struct('capacity_Ah',400/22.2,'R0_ohm',0.05,'R1_ohm',0.02,'C1_F',2000,'OCV_min_V',18,'OCV_max_V',25.2);
 % All battery parameters are mock; 18 V is a provisional bus threshold, not BMS certification.
