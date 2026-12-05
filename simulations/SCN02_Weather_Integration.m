@@ -1,5 +1,6 @@
 %% SCN-02 weather integration — preliminary energy screening
 clear; clc; close all;
+pvMode="environment"; % set to legacy for original regression
 root = fileparts(fileparts(mfilename('fullpath')));
 s = jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'));
@@ -20,7 +21,7 @@ loadW = Pprop(phase,:) + s.loads.avionics_W + s.loads.auxiliary_W;
 cap = s.battery.nominal_energy_Wh;
 reserve = cap*s.battery.reserve_soc_pct/100;
 E0 = cap*s.battery.initial_soc_pct/100;
-G = zeros(numel(t),4);
+G = zeros(numel(t),4); pvW=G;
 for w=1:3
     W = readtable(fullfile(root,'data','weather',files(w)), 'TextType','string');
     local = datetime(string(W.Time_Local),'InputFormat','yyyy-MM-dd HH:mm:ss');
@@ -32,10 +33,11 @@ for w=1:3
     assert(max(query)<=W.Time_Hours(end),'Mission exceeds recorded data');
     % Preliminary linear interpolation; archive hourly averages are not instantaneous observations.
     G(:,w+1) = interp1(W.Time_Hours,W.GHI_Wm2,query,'linear');
+    pvW(:,w+1)=scn02_weather_pv(W,query,s.pv,pvMode);
     fprintf('%s: %s | GHI source: %s\n',labels(w+1),string(local(i)),strjoin(unique(string(W.GHI_Source)),', '));
 end
-% Hold cell temperature fixed to isolate irradiance effect. Ambient is not cell temperature.
-pvW = pv_power_model(G,s.pv.area_m2,s.pv.efficiency,s.pv.mppt_efficiency,s.pv.cell_temperature_C,s.pv.temperature_coefficient_per_C);
+% PV mode selected above; environmental reference is horizontal at weather height.
+
 R = table();
 socMid = zeros(numel(t)+1,4);
 for w=1:4
@@ -66,5 +68,4 @@ figure('Name','SCN-02 weather integration');
 subplot(3,1,1); plot(t/60,G); grid on; ylabel('GHI [W/m^2]'); legend(labels);
 subplot(3,1,2); plot(t/60,pvW); grid on; ylabel('PV [W]');
 subplot(3,1,3); plot([t;edges(end)]/60,socMid); hold on; yline(s.battery.reserve_soc_pct,'--'); grid on; ylabel('SOC [%]'); xlabel('Mission time [min]');
-% Ideal battery; horizontal irradiance proxy; no altitude, attitude, wind,
-% thermal, current or voltage constraints. No claim of flight feasibility.
+% Ideal battery; environmental thermal proxy, no approved flight geometry or current/voltage limits.
