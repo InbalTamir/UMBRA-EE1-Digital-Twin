@@ -3,7 +3,7 @@ clear; clc; close all;
 root=fileparts(fileparts(mfilename('fullpath')));
 s=jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'));
-files=["weather_tlv_worstcase_51226_24h.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
+files=["weather_worstcase_5dec26.csv","weather_nominal_20apr26_24h.csv","weather_sunny_01aug26_24h.csv"];
 labels=["Worst Case","Nominal","Sunny"];
 cases=["Low","Mid","High"];
 caps=[350 400 450]; areas=[0.55 0.60 0.65]; starts=[10 12 14 16];
