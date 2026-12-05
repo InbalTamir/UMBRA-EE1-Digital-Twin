@@ -1,5 +1,6 @@
 %% SCN-02 preliminary parametric sizing sweep
 clear; clc; close all;
+pvMode="environment"; % set to legacy for original regression
 root=fileparts(fileparts(mfilename('fullpath')));
 s=jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'));
@@ -26,7 +27,8 @@ for w=1:3
   assert(max(q)<=W.Time_Hours(end));
   G=interp1(W.Time_Hours,W.GHI_Wm2,q,'linear');
   for A=areas
-   pv=pv_power_model(G,A,s.pv.efficiency,s.pv.mppt_efficiency,s.pv.cell_temperature_C,s.pv.temperature_coefficient_per_C);
+   pvParams=s.pv; pvParams.area_m2=A;
+   pv=scn02_weather_pv(W,q,pvParams,pvMode);
    for B=caps
     for c=1:3
      [soc,margin,unserved,curtailed]=balance(pv,loadW(:,c),B,s,dt);
@@ -41,7 +43,7 @@ for w=1:3
       % Repeated edges for zero cruise are avoided by explicit phase expansion.
       ll=repelem(P(:,c),d);
       gg=interp1(W.Time_Hours,W.GHI_Wm2,qq,'linear');
-      pp=pv_power_model(gg,A,s.pv.efficiency,s.pv.mppt_efficiency,s.pv.cell_temperature_C,s.pv.temperature_coefficient_per_C);
+      pp=scn02_weather_pv(W,qq,pvParams,pvMode);
       [~,m,u,~]=balance(pp,ll,B,s,dt);
       if m>=-1e-8 && u<1e-8, best=cruise; end
      end
@@ -65,7 +67,7 @@ for w=1:3
  grid on; title(labels(w)); xlabel('Local departure hour'); ylabel('Max tested cruise [min]'); legend('Location','best');
 end
 % MaxTestedCruise is a grid result capped at 180 min, not a true endurance bound.
-% Ideal battery, fixed cell temperature, horizontal GHI, no current/voltage constraints.
+% Ideal battery, reference horizontal geometry, no current/voltage constraints.
 function [soc,margin,u,c]=balance(pv,load,B,s,dt)
  e0=B*s.battery.initial_soc_pct/100; e=e0; emin=e; u=0; c=0;
  de=(pv(:)-load(:))*dt/3600;
