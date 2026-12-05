@@ -5,8 +5,8 @@
 
 clear; clc;
 
-% --- 1. User Configuration ---
-apiKey = '2HR12WfQXRMvpeAzG1z5wcHbiV8P7OR7'; 
+% --- 1. User Configuration ---apiKey = getenv('TOMORROW_API_KEY');
+assert(~isempty(apiKey), 'Set TOMORROW_API_KEY before fetching weather.');
 lat = 32.1133;                % Latitude [deg] (Tel Aviv University)
 lon = 34.8044;                % Longitude [deg] (Tel Aviv University)
 scenarioName = 'weather_tlv_05dec2026_24h.csv'; % Output CSV filename
