@@ -1,0 +1,12 @@
+{
+  "id": "SCN-01",
+  "version": "0.2",
+  "status": "Mock",
+  "duration_s": 86400,
+  "dt_s": 1,
+  "phase_source": "SCN-02_PDR_Parametric.json",
+  "phase_policy": "Extend cruise to fill 24 hours; other phases unchanged, unapproved",
+  "weather_policy": "24 recorded hourly values held over following hourly intervals; native start times differ",
+  "battery_model": "ideal",
+  "purpose": "24-hour feasibility screening, not flight requirement"
+}
