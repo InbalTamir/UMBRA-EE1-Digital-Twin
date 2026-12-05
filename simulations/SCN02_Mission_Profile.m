@@ -7,7 +7,11 @@ ph = s.phases;
 dur = [ph.duration_s]';
 names = string({ph.name})';
 assert(all(dur > 0));
-Pprop = vertcat(ph.propulsion_W);
+Pprop = zeros(numel(ph),3);
+for k = 1:numel(ph)
+    assert(numel(ph(k).propulsion_W)==3,'Expected three propulsion cases per phase');
+    Pprop(k,:) = reshape(ph(k).propulsion_W,1,3);
+end
 assert(size(Pprop,2)==3);
 Pload = Pprop + s.loads.avionics_W + s.loads.auxiliary_W;
 Ppv = pv_power_model(s.environment.constant_irradiance_W_m2, ...
