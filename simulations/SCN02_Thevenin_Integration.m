@@ -1,5 +1,6 @@
 %% Preliminary dynamic battery screening; not component qualification
 clear; clc; close all;
+pvMode="environment"; % set to legacy for original regression
 root=fileparts(fileparts(mfilename('fullpath')));
 s=jsondecode(fileread(fullfile(root,'scenarios','SCN-02_PDR_Parametric.json')));
 addpath(fullfile(root,'models','pv'),fullfile(root,'models','battery'));
@@ -11,15 +12,16 @@ dt=s.dt_s; ph=s.phases; edges=[0;cumsum([ph.duration_s]')];
 t=(0:dt:edges(end)-dt)'; P=zeros(numel(ph),3);
 for k=1:numel(ph), P(k,:)=reshape(ph(k).propulsion_W,1,3); end
 L=P(discretize(t,edges),:)+s.loads.avionics_W+s.loads.auxiliary_W;
-G=zeros(numel(t),4);
+G=zeros(numel(t),4); PV=G;
 for w=1:3
  W=readtable(fullfile(root,'data','weather',files(w)),'TextType','string');
  local=datetime(string(W.Time_Local),'InputFormat','yyyy-MM-dd HH:mm:ss');
  i=find(hour(local)==12,1); assert(~isempty(i));
  q=W.Time_Hours(i)+t/3600; assert(max(q)<=W.Time_Hours(end));
  G(:,w+1)=interp1(W.Time_Hours,W.GHI_Wm2,q,'linear');
+ PV(:,w+1)=scn02_weather_pv(W,q,s.pv,pvMode);
 end
-PV=pv_power_model(G,s.pv.area_m2,s.pv.efficiency,s.pv.mppt_efficiency,s.pv.cell_temperature_C,s.pv.temperature_coefficient_per_C);
+
 R=table(); traces=cell(4,3);
 alpha=exp(-dt/(p.R1_ohm*p.C1_F));
 for w=1:4
