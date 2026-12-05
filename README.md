@@ -31,7 +31,7 @@ Each script is a separate run. Preserve SCN-01 as a synthetic regression case. E
 Use local timestamps for departure alignment. Archive weather is modeled historical data, not necessarily direct measurements. No need to fetch weather again to run the existing simulations.
 
 ## API security
-Before running `models/fetch_tomorrow_weather.m`, set the local environment variable `TOMORROW_API_KEY`. Never commit the key. Revoke and replace any previously committed key; removing it from current code does not erase Git history.
+Before running `models/weather/fetch_tomorrow_weather.m`, set the local environment variable `TOMORROW_API_KEY`. Never commit the key. Revoke and replace any previously committed key; removing it from current code does not erase Git history.
 
 ## Next work
 Develop PV/environment and battery/energy improvements in separate branches from updated main. Preserve existing regression evidence. Coordinate interfaces and integrate after individual tests. Actual component limits, thermal/SOH models, full dynamic energy conservation and hardware validation remain open.
@@ -44,3 +44,5 @@ New reusable functions in `models/pv/`: `pv_cell_temperature.m` (NOCT-anchored t
 Independent comparison scripts in `simulations/`: `SCN02_PV_Thermal_Comparison.m`, `SCN02_PV_Irradiance_Comparison.m`, `SCN02_Flight_Environment_Comparison.m`, `SCN02_PV_Environment_Integration.m`. All were run successfully in MATLAB, as were the three updated central energy scripts (12/12, 324/324, 12/12 provisional screens). See [environmental upgrade results](results/SCN02_Environmental_Upgrade_Results.md).
 
 Central simulations use horizontal geometry at weather reference height, with weather wind as thermal proxy. Altitude/attitude sensitivity is tested separately. Actual flight cooling, altitude irradiance, propulsion coupling, component limits and validation remain open. These are simulated results, not flight qualification.
+
+Weather acquisition scripts are grouped in `models/weather/`; generated CSV inputs remain in `data/weather/`. Output paths resolve relative to the repository root.
