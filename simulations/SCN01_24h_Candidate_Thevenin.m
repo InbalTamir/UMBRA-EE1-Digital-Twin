@@ -34,6 +34,9 @@ for w=1:2
    if disc<0 || a<=0, noSolution=true; break; end
    I=2*req/(a+sqrt(disc));
    I=min((1-soc)*Q/dt,max(-soc*Q/dt,I));
+   % Provisional constant-voltage charging constraint at end of step.
+   % V = a+b*I; only reduce charging, never force discharge.
+   if I>0, I=min(I,max(0,(p.OCV_max_V-a)/b)); end
    oldSOC=soc; oldRC=rc;
    [soc,V,rc]=battery_thevenin_model(soc,rc,I,dt,p);
    actual=I*V; unmet=unmet+max(0,actual-req)*dt; curtailed=curtailed+max(0,req-actual)*dt;
@@ -62,7 +65,7 @@ for w=1:2
  end
 end
 disp(R);
-figure('Name','SCN-01 candidate Thevenin');
+figure('Name','SCN-01 candidate Thevenin voltage limited');
 yl=["SOC [%]","Terminal voltage [V]","Current [A]"];
 for j=1:3
  subplot(3,1,j); hold on;
@@ -73,6 +76,6 @@ for j=1:3
  if j==2, yline(18,'--','HandleVisibility','off'); yline(25.2,'--','HandleVisibility','off'); end
 end
 xlabel('Elapsed mission time [h]');
-% Voltage violations flagged, not BMS trips. No current limits, temperature or SOH.
+% Charging voltage limited; discharge voltage violations flagged, not BMS trips. No current limits, temperature or SOH.
 % Charge SOC differs from energy SOC. No additional lumped efficiency (avoid double counting).
 % Endpoint correction explicitly reported; repeat at smaller dt for convergence.
