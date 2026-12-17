@@ -2,11 +2,11 @@
 const defs=[
 ["capacity","Battery energy","Wh",100,1500,25,700,0,"solar"],
 ["area","PV area","m²",0,1.5,.01,.65,2,"solar"],
-["pv_eff","PV efficiency","%",.1,.5,.01,.35,0,"solar",100],
+["pv_eff","PV efficiency","%",.1,.5,.01,.35,0,"eff",100],
 ["mass","Aircraft mass","kg",5,12,.1,8,1,"air"],
-["pv_mass","PV system mass removed for no-PV","kg",0,3,.05,0,2,"air"],
-["prop_eff","Propulsion efficiency","%",.4,.95,.01,.8,0,"air",100],
-["aux","Auxiliary load","W",0,60,.5,5,1,"air"],
+["pv_mass","Mass removed in optional no-PV overlay","kg",0,3,.05,0,2,"advanced"],
+["prop_eff","Propulsion efficiency","%",.4,.95,.01,.8,0,"eff",100],
+["aux","Auxiliary load","W",0,60,.5,5,1,"eff"],
 ["speed","Cruise speed","m/s",8,25,.5,14,1,"advanced"],
 ["ld","Lift / drag ratio","",8,35,1,22,0,"advanced"],
 ["mppt","MPPT efficiency","%",.5,1,.01,.95,0,"advanced",100],
@@ -49,7 +49,7 @@ function chart(id, series, cfg){
  for(let i=0;i<=4;i++){const v=cfg.min+(cfg.max-cfg.min)*i/4;add('line',{x1:m.l,y1:y(v),x2:width-m.r,y2:y(v),class:'grid'});txt(m.l-7,y(v)+4,fmt(v,cfg.decimals||0),'end')}
  for(let j=0;j<=4;j++){const t=j*duration/4;add('line',{x1:x(t),y1:m.t,x2:x(t),y2:m.t+h,class:'grid'});txt(x(t),height-10,fmt(t,0)+(cfg.timeUnit||'h'))}
  const g=add('g',{'clip-path':'url(#'+id+'-clip)'});
- for(const v of cfg.refs||[]){const yy=y(v);add('line',{x1:m.l,x2:width-m.r,y1:yy,y2:yy,stroke:'#f28d8d','stroke-width':1.5,'stroke-dasharray':'5 4'},g)}
+ for(const v of cfg.refs||[]){const yy=y(v);add('line',{x1:m.l,x2:width-m.r,y1:yy,y2:yy,stroke:'#bb4149','stroke-width':1.5,'stroke-dasharray':'5 4'},g)}
  for(const s of series){let valid=s.data.filter(v=>Number.isFinite(v[s.key]));let p=valid.map((v,i)=>(i?'L':'M')+x(v.t).toFixed(2)+','+y(v[s.key]).toFixed(2)).join(' ');if(s.fill&&valid.length){add('path',{d:p+' L'+x(valid.at(-1).t)+' '+y(cfg.min)+' L'+x(valid[0].t)+' '+y(cfg.min)+' Z',fill:s.color,opacity:.08},g)}add('path',{d:p,fill:'none',stroke:s.color,'stroke-width':2,'stroke-linejoin':'round'},g)}
  const hover=add('g',{visibility:'hidden'}),line=add('line',{y1:m.t,y2:m.t+h,class:'cursor'},hover);
  const bg=add('rect',{class:'tooltip',rx:5,width:142,height:21+18*series.length},hover);
@@ -61,50 +61,50 @@ function chart(id, series, cfg){
 }
 function renderCharts(){
  const s=result.solar.trace,n=result.no_solar.trace,m=result.solar.metrics;
- chart('soc-chart',[{data:s,key:'soc',name:'PV',color:'#51cdd8',fill:true},{data:n,key:'soc',name:'No PV',color:'#f3c779'}],{min:0,max:100,refs:[20],unit:'%'});
- const full=$('fullpower').checked, pvMax=Math.max(...s.map(x=>x.pv)), loadMax=Math.max(...s.map(x=>x.load)), cruise=m.cruise_w*(result.parameters.mode==='stress'?1.05:1)+result.parameters.aux;
+ const reference=$('show-reference').checked; $('ref-legend').hidden=!reference;$('gain').hidden=!reference;
+ const soc=[{data:s,key:'soc',name:'Current',color:'#087f88',fill:true}];
+ if(reference)soc.push({data:n,key:'soc',name:'No PV',color:'#b36d1c'});
+ chart('soc-chart',soc,{min:0,max:100,refs:[20],unit:'%'});
+ const full=$('fullpower').checked,pvMax=Math.max(...s.map(x=>x.pv)),loadMax=Math.max(...s.map(x=>x.load)),cruise=m.cruise_w*(result.parameters.mode==='stress'?1.05:1)+result.parameters.aux;
  const ymax=Math.max(20,Math.ceil(Math.max(pvMax,full?loadMax:cruise)/20)*20);
- chart('power-chart',[{data:s,key:'pv',name:'PV',color:'#51cdd8',fill:true},{data:s,key:'load',name:'Demand',color:'#f3c779'}],{min:0,max:ymax,unit:'W'});
- $('power-note').textContent=full?'Full instantaneous scale.':'Cruise scale; transition peaks above the axis are clipped. Check Full peaks.';
- chart('voltage-chart',[{data:s,key:'voltage',name:'With PV',color:'#51cdd8'},{data:n,key:'voltage',name:'No PV',color:'#f3c779'}],{min:Math.min(16,Math.floor(m.min_voltage||18),Math.floor(result.no_solar.metrics.min_voltage||18)),max:26,refs:[18,25.2],unit:'V',decimals:1});
+ chart('power-chart',[{data:s,key:'pv',name:'Solar',color:'#087f88',fill:true},{data:s,key:'load',name:'Demand',color:'#b36d1c'}],{min:0,max:ymax,unit:'W'});
+ $('power-note').textContent=full?'Full scale including takeoff and landing.':'Cruise scale; turn on Show peak loads for short high-power phases.';
+ chart('voltage-chart',[{data:s,key:'voltage',name:'Terminal',color:'#087f88'}],{min:Math.min(16,Math.floor(m.min_voltage||18)),max:26,refs:[18,25.2],unit:'V',decimals:1});
+ let low=Math.min(0,...s.map(x=>x.current)), high=Math.max(0,...s.map(x=>x.current));
+ chart('current-chart',[{data:s,key:'current',name:'Battery',color:'#087f88'}],{min:Math.min(-5,Math.floor(low/5)*5),max:Math.max(5,Math.ceil(high/5)*5),refs:[0],unit:'A'});
 }
 function render(r){
  result=r;const a=r.solar.metrics,b=r.no_solar.metrics;
- $('source').textContent=r.solar.date+' · '+r.parameters.mode+' case · 1 Hz model · '+r.solar.source;
- val('pass',a.passed?'PASS':'FAIL',a.passed?'green':'red');val('minSOC',fmt(a.min_soc,1)+'<small> %</small>',a.min_soc>=20?'green':'red');
- const av=a.violation_time,bv=b.violation_time;
- let extra='—',extraColor='';
- if(bv!==null&&(av!==null||a.completed_h>=24)){const diff=(av??24)-bv;extra=(av===null?'≥':diff>0?'+':'')+fmt(diff,2)+'<small> h</small>';extraColor=diff>=0?'green':'red'}
- else if(av!==null&&bv===null&&b.completed_h>=24){extra='≤'+fmt(av-24,2)+'<small> h</small>';extraColor='red'}
- val('noRun',extra,extraColor);$('gain-foot').textContent='With PV '+constraintLabel(a)+' / without '+constraintLabel(b);val('pvEnergy',fmt(a.pv_wh,0)+'<small> Wh</small>','cyan');
- renderCharts();
- const fields=[['Aircraft mass',fmt(r.parameters.mass,2)+' kg',fmt(r.no_solar_mass_kg,2)+' kg'],['Mission screen',a.passed?'PASS':'FAIL',b.passed?'PASS':'FAIL'],['Time to 20% SOC',timeLabel(a),timeLabel(b)],['Time to first constraint',constraintLabel(a),constraintLabel(b)],['Cruise propulsion',fmt(a.cruise_w,2)+' W',fmt(b.cruise_w,2)+' W'],['Available PV energy',fmt(a.pv_wh,1)+' Wh',fmt(b.pv_wh,1)+' Wh'],['Curtailed PV energy',fmt(a.curtailed_wh,1)+' Wh',fmt(b.curtailed_wh,1)+' Wh'],['Demand energy',fmt(a.load_wh,1)+' Wh',fmt(b.load_wh,1)+' Wh'],['Minimum SOC',fmt(a.min_soc,2)+'%',fmt(b.min_soc,2)+'%'],['Final SOC',fmt(a.final_soc,2)+'%',fmt(b.final_soc,2)+'%'],['Unserved energy',fmt(a.unserved_wh,2)+' Wh',fmt(b.unserved_wh,2)+' Wh']];
- $('compare-rows').innerHTML=fields.map(([k,x,y])=>'<div class="resultline"><span class="name">'+k+'</span><strong>'+x+'</strong><strong>'+y+'</strong></div>').join('');
- $('mass-note').textContent=r.parameters.pv_mass===0?'Same mass: isolates electrical benefit. Set PV system mass to compare a lighter no-PV aircraft.':'Mass-adjusted: '+fmt(r.parameters.pv_mass,2)+' kg removed without PV; cruise power changes, phase powers stay fixed.';
- let gain=a.reserve_time===null&&b.reserve_time===null&&a.completed_h>=24&&b.completed_h>=24?'Both cases stay above the SOC reserve for the full 24 h. Exact endurance beyond 24 h is unknown.':'SOC-reserve crossing comparison is not flight qualification.';
- if(b.reserve_time!=null && (a.reserve_time!=null || a.completed_h>=24)){
-   let at=a.reserve_time==null?24:a.reserve_time;
-   gain=(a.reserve_time==null?'At least ':'')+fmt(at-b.reserve_time,2)+' h change to SOC-reserve crossing with PV (24 h horizon).';
- }
- if(a.violation_time===null&&b.violation_time!==null&&a.completed_h>=24)gain+=' First constraint delayed by at least '+fmt(24-b.violation_time,2)+' h.';
- $('gain').textContent=gain;
- renderWeather(r);
- const details=[['Cruise prop. power',fmt(a.cruise_w,2)+' W'],['Minimum voltage',fmt(a.min_voltage,2)+' V'],['Peak discharge',fmt(a.peak_current,2)+' A'],['Curtailed PV',fmt(a.curtailed_wh,2)+' Wh'],['Demand integral',fmt(a.load_wh,1)+' Wh'],['Residual',a.residual_wh.toExponential(2)+' Wh']];
+ const w=$('weather').querySelector('[value='+r.parameters.weather+']').textContent;
+ $('source').textContent=w+' · '+r.parameters.mode+' · PV area '+fmt(r.parameters.area,2)+' m² · '+fmt(r.parameters.mass,1)+' kg';
+ $('engineering-selected').textContent=$('source').textContent;
+ const pass=$('pass');pass.className='pill '+(a.passed?'green':'red');pass.textContent=a.passed?'24 h screen: PASS':'24 h screen: FAIL';
+ val('mission-time',constraintLabel(a),a.passed?'green':'red');val('minSOC',fmt(a.min_soc,1)+'<small> %</small>',a.min_soc>=20?'green':'red');
+ val('finalSOC',fmt(a.final_soc,1)+'<small> %</small>');
+ $('final-foot').textContent=a.completed_h>=24?'24-hour endpoint':'Simulation ended after '+fmt(a.completed_h,2)+' h';
+ $('pvEnergy').textContent=fmt(a.pv_wh,0)+' Wh';$('loadEnergy').textContent=fmt(a.load_wh,0)+' Wh';
+ let gain='No-PV reference: '+constraintLabel(b)+' within limits.';
+ if(a.violation_time===null&&b.violation_time!==null&&a.completed_h>=24)gain+=' PV gain: at least '+fmt(24-b.violation_time,2)+' h.';
+ else if(a.violation_time!==null&&b.violation_time!==null)gain+=' Change with PV: '+fmt(a.violation_time-b.violation_time,2)+' h.';
+ gain+=' (Reference mass '+fmt(r.no_solar_mass_kg,2)+' kg.)';$('gain').textContent=gain;
+ renderCharts();renderWeather(r);
+ const details=[['Cruise propulsion',fmt(a.cruise_w,2)+' W'],['Minimum voltage',fmt(a.min_voltage,2)+' V'],['Maximum voltage',fmt(a.max_voltage,2)+' V'],['Peak discharge',fmt(a.peak_current,2)+' A'],['Peak discharge rate',fmt(a.peak_c,2)+' C'],['Curtailed solar energy',fmt(a.curtailed_wh,2)+' Wh'],['Unserved energy',fmt(a.unserved_wh,2)+' Wh'],['Energy balance residual',a.residual_wh.toExponential(2)+' Wh'],['Time to SOC reserve',timeLabel(a)]];
  $('diagnostics').innerHTML=details.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
- $('validation-note').textContent=a.no_solution?'No terminal-power solution. Simulation stopped at '+fmt(a.completed_h,3)+' h; displayed energy totals are partial.':a.passed?'Pass is provisional. Hardware current limits and flight validation are not implemented.':'Provisional 24 h screen failed. First constraint violation: '+(a.violation_time==null?'not recorded':fmt(a.violation_time,2)+' h')+'. Demand after depletion is counterfactual.';
+ $('validation-note').textContent=a.no_solution?'No terminal-power solution. Energy totals are partial.':a.passed?'Pass is provisional. Hardware current limits and flight validation are not implemented.':'Provisional 24 h screen failed. Demand after depletion is counterfactual.';
  $('download').disabled=false;
 }
 async function run(){
  clearTimeout(timer);let seq=++latest;if(controller)controller.abort();controller=new AbortController();
- $('download').disabled=true;$('runstatus').className='tip';$('runstatus').textContent='Calculating both cases…';$('run').disabled=true;$('results').classList.add('loading');
- try{let res=await fetch('/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(readInputs()),signal:controller.signal});let r=await res.json();if(seq!==latest)return;if(!res.ok)throw Error(r.error||'Error');render(r);$('runstatus').textContent='Updated · 86,400 one-second steps per complete run';}
+ $('download').disabled=true;$('runstatus').className='tip';$('runstatus').textContent='Calculating the mission…';$('run').disabled=true;$('results').classList.add('loading');
+ try{let res=await fetch('/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(readInputs()),signal:controller.signal});let r=await res.json();if(seq!==latest)return;if(!res.ok)throw Error(r.error||'Error');render(r);$('runstatus').textContent='Updated · 1 Hz simulation';}
  catch(e){if(seq===latest&&e.name!=='AbortError'){$('download').disabled=true;$('source').textContent='Last successful results shown — current inputs not evaluated';$('runstatus').textContent=e.message;$('runstatus').className='tip error'}}
  finally{if(seq===latest){$('run').disabled=false;$('results').classList.remove('loading')}}
 }
 function preset(initial){for(const d of defs){$(d[0]).value=d[6];$(d[0]).dispatchEvent(new Event('input'))}if(initial){$('capacity').value=400;$('area').value=.6;$('pv_eff').value=.25;$('aux').value=40;for(const k of ['capacity','area','pv_eff','aux'])$(k).dispatchEvent(new Event('input'))}schedule()}
-$('baseline').textContent='400 Wh sensitivity';
+$('zero-pv').onclick=()=>{$('area').value=0;$('area').dispatchEvent(new Event('input'))};
+$('show-reference').onchange=()=>{if(result)renderCharts()};
 $('candidate').addEventListener('click',()=>preset(false));$('baseline').addEventListener('click',()=>preset(true));$('weather').addEventListener('change',schedule);$('mode').addEventListener('change',schedule);$('run').addEventListener('click',run);$('fullpower').addEventListener('change',()=>{if(result)renderCharts()});
-$('download').addEventListener('click',()=>{if(!result)return;let lines=['case,time_h,SOC_pct,voltage_V,current_A,PV_W,demand_W'];for(let k of ['solar','no_solar'])for(let r of result[k].trace)lines.push([k,r.t,r.soc,r.voltage,r.current,r.pv,r.load].join(','));let url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download='SCN01_GUI_trace_sampled.csv';a.click();URL.revokeObjectURL(url)});
+$('download').addEventListener('click',()=>{if(!result)return;let lines=['case,time_h,SOC_pct,voltage_V,current_A,PV_W,demand_W'];for(let k of ($('show-reference').checked?['solar','no_solar']:['solar']))for(let r of result[k].trace)lines.push([k,r.t,r.soc,r.voltage,r.current,r.pv,r.load].join(','));let url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download='SCN01_GUI_trace_sampled.csv';a.click();URL.revokeObjectURL(url)});
 
 async function post(path,body={}){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -113,7 +113,7 @@ async function post(path,body={}){
 let activePage='mission';
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
  activePage=btn.dataset.tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
- $('mission-layout').hidden=activePage!=='mission';$('weather-page').hidden=activePage!=='weather';$('hil-page').hidden=activePage!=='hil';
+ $('mission-layout').hidden=activePage!=='mission';$('weather-page').hidden=activePage!=='weather';$('engineering-page').hidden=activePage!=='engineering';$('hil-page').hidden=activePage!=='hil';
  if(activePage==='hil')pollHil();
 }));
 function renderWeather(r){
@@ -121,10 +121,12 @@ function renderWeather(r){
  $('weather-selected').textContent=r.solar.date+' · '+r.solar.source;
  const data=[...rows,{...rows.at(-1),t:24}];
  const max=(k)=>Math.max(...data.map(d=>d[k])),min=(k)=>Math.min(...data.map(d=>d[k]));
- chart('ghi-chart',[{data,key:'ghi',name:'GHI',color:'#51cdd8',fill:true}],{min:0,max:Math.max(100,Math.ceil(max('ghi')/100)*100),unit:'W/m²'});
- chart('temp-chart',[{data,key:'temp',name:'Air',color:'#f3c779'}],{min:Math.floor(min('temp')/5)*5-5,max:Math.ceil(max('temp')/5)*5+5,unit:'°C'});
- chart('wind-chart',[{data,key:'wind',name:'Wind',color:'#51cdd8'}],{min:0,max:Math.max(2,Math.ceil(max('wind')/2)*2),unit:'m/s',decimals:1});
- chart('cloud-chart',[{data,key:'cloud',name:'Cloud',color:'#b7c9ee'}],{min:0,max:100,unit:'%'});
+ chart('ghi-chart',[{data,key:'ghi',name:'GHI',color:'#087f88',fill:true}],{min:0,max:Math.max(100,Math.ceil(max('ghi')/100)*100),unit:'W/m²'});
+ chart('temp-chart',[{data,key:'temp',name:'Air',color:'#b36d1c'},{data,key:'cell_temp',name:'Panel (model)',color:'#087f88'}],{min:Math.floor(Math.min(min('temp'),min('cell_temp'))/5)*5-5,max:Math.ceil(Math.max(max('temp'),max('cell_temp'))/5)*5+5,unit:'°C'});
+ chart('direction-chart',[{data,key:'wind_dir',name:'Direction',color:'#087f88'}],{min:0,max:360,unit:'°'});
+ chart('poa-chart',[{data,key:'poa',name:'Plane irradiance',color:'#087f88',fill:true}],{min:0,max:Math.max(100,Math.ceil(max('poa')/100)*100),unit:'W/m²'});
+ chart('wind-chart',[{data,key:'wind',name:'Wind',color:'#087f88'}],{min:0,max:Math.max(2,Math.ceil(max('wind')/2)*2),unit:'m/s',decimals:1});
+ chart('cloud-chart',[{data,key:'cloud',name:'Cloud',color:'#637da0'}],{min:0,max:100,unit:'%'});
 }
 async function juneStatus(){
  const r=await (await fetch('/api/weather')).json();
@@ -141,8 +143,8 @@ $('compare-seasons').onclick=async()=>{
  $('compare-seasons').disabled=true;$('season-status').textContent='Calculating weather cases…';
  const input=readInputs();
  try{const rows=await post('/api/scenarios',input);$('season-rows').innerHTML=rows.map(r=>{
- const a=r.solar,b=r.no_solar;return '<tr><td>'+r.weather+' · '+r.date+'</td><td>'+fmt(a.min_soc,2)+'%</td><td>'+fmt(b.min_soc,2)+'%</td><td>'+timeLabel(a)+'</td><td>'+timeLabel(b)+'</td><td>'+fmt(a.pv_wh,1)+' Wh</td><td class="'+(a.passed?'green':'red')+'">'+(a.passed?'PASS':'FAIL')+'</td></tr>'
- }).join('');$('season-status').textContent='Compared '+rows.length+' archived days · mass with/without PV: '+fmt(input.mass,2)+' / '+fmt(input.mass-input.pv_mass,2)+' kg'+(rows.some(r=>r.weather==='june')?'':' · June not imported');}
+ const a=r.solar;return '<tr><td>'+r.date+'</td><td>'+fmt(a.min_soc,2)+'%</td><td>'+constraintLabel(a)+'</td><td>'+fmt(a.pv_wh,1)+' Wh</td><td class="'+(a.passed?'green':'red')+'">'+(a.passed?'PASS':'FAIL')+'</td></tr>'
+ }).join('');$('season-status').textContent='Compared '+rows.length+' archived days · PV area '+fmt(input.area,2)+' m² · aircraft '+fmt(input.mass,2)+' kg'+(rows.some(r=>r.weather==='june')?'':' · June not imported');}
  catch(e){$('season-status').textContent=e.message;$('season-rows').innerHTML=''}finally{$('compare-seasons').disabled=false}
 };
 let hilState=null,hilBusy=false;
@@ -165,12 +167,15 @@ function renderHil(s){
  $('hil-status').textContent=s.mode==='demo'?'DEMO · synthetic':s.mode==='serial'?(s.stale?'USB connected · waiting / stale':'USB · live telemetry'):'Disconnected';
  $('h-label').textContent=d?(s.mode==='demo'?'Simulated sensor value':'USB sensor input'):'No fresh data';
  for(const [id,k] of [['h-pv','pv_w'],['h-predict','predicted_pv_w'],['h-error','pv_error_w'],['h-batt','battery_w']])val(id,d&&d[k]!=null?fmt(d[k],2)+'<small> W</small>':'—',id==='h-pv'?'cyan':'');
+ $('h-load').textContent=d&&d.load_w!=null?fmt(d.load_w,2)+' W':'—';
+ $('h-relerror').textContent=d&&d.pv_error_w!=null&&d.predicted_pv_w>0.1?fmt(100*Math.abs(d.pv_error_w)/d.predicted_pv_w,1)+'%':'—';
+ $('h-time').textContent=d&&d.timestamp?new Date(d.timestamp).toLocaleTimeString():'—';
  const channels=[['PV voltage','pv_voltage_v','V'],['PV current','pv_current_a','A'],['Battery voltage','battery_voltage_v','V'],['Battery current','battery_current_a','A'],['Load voltage','load_voltage_v','V'],['Load current','load_current_a','A'],['Panel temperature','panel_temp_c','°C'],['Battery temperature','battery_temp_c','°C'],['Wing tilt','tilt_deg','°'],['Irradiance (panel plane)','irradiance_w_m2','W/m²']];
  $('hil-channels').innerHTML=channels.map(([k,v,u])=>'<div><dt>'+k+'</dt><dd>'+(d&&d[v]!=null?fmt(d[v],2)+' '+u:'—')+'</dd></div>').join('');
  $('hil-quality').textContent=(s.mode==='demo'?'Synthetic data only. ':s.mode==='serial'?'Host-received serial data, not yet calibrated. ':'Disconnected. ')+(s.stale?'No fresh samples. ':'')+'Rejected packets: '+s.bad_packets+'. Bench SOC pending calibrated current, capacity and initial SOC.';
  if(s.error)$('hil-error').textContent=s.error;
  const hist=s.history;
- if(hist.length){const base=hist[0].elapsed_s,data=hist.map(v=>({...v,t:v.elapsed_s-base}));chart('hil-chart',[{data,key:'pv_w',name:'Telemetry',color:'#51cdd8'},{data,key:'predicted_pv_w',name:'Predicted',color:'#f3c779'}],{min:0,max:Math.max(5,Math.ceil(Math.max(...data.flatMap(v=>[v.pv_w||0,v.predicted_pv_w||0]))/5)*5),duration:Math.max(20,data.at(-1).t),timeUnit:'s',unit:'W'});}
+ if(hist.length){const base=hist[0].elapsed_s,data=hist.map(v=>({...v,t:v.elapsed_s-base}));chart('hil-chart',[{data,key:'pv_w',name:'Telemetry',color:'#087f88'},{data,key:'predicted_pv_w',name:'Predicted',color:'#b36d1c'}],{min:0,max:Math.max(5,Math.ceil(Math.max(...data.flatMap(v=>[v.pv_w||0,v.predicted_pv_w||0]))/5)*5),duration:Math.max(20,data.at(-1).t),timeUnit:'s',unit:'W'});}
  $('hil-export').disabled=!hist.length;
 }
 async function pollHil(){if(hilBusy)return;try{renderHil(await (await fetch('/api/hil/status')).json())}catch(e){$('hil-error').textContent=e.message}}

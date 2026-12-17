@@ -1,6 +1,6 @@
-# UMBRA EE-1 Energy Digital Twin GUI — V0.2 (2026-12-17)
+# UMBRA EE-1 Energy Digital Twin GUI — V0.3 (2026-12-17)
 
-Start from repository root on Windows Git Bash:
+Download the latest main branch ZIP or clone it. On Windows double-click `START_GUI.bat` in the extracted repository, or start from repository root in Git Bash:
 
 ```bash
 py python/gui/app.py
@@ -21,6 +21,7 @@ Use Ctrl+0 in the browser to restore normal zoom. Optional serial support:
   benefit. Enter a measured/estimated PV-system mass to compare a lighter
   no-PV aircraft. Cruise demand is recomputed; transition powers and battery
   capacity remain fixed. This is not a fully redesigned no-PV aircraft.
+- Primary view shows the selected configuration only. Set PV area to 0 to remove solar production; optionally overlay a no-PV reference on SOC. Engineering results are on a separate tab; other inputs are available in expandable sections.
 - Compare SOC, voltage, power, minimum reserve, time to first violation,
   time to 20% SOC, energy production, demand, unmet and curtailed energy.
   A result of ≥24 h is a censored bound, not an exact flight endurance.
@@ -41,6 +42,10 @@ conditions at flight altitude. Reference and stress cases compare consistently.
 June can be refreshed locally (optional, internet access) via GUI or
 `py python/gui/weather_import.py`; local cache is ignored by Git. The
 committed snapshot works offline and is used unless refreshed.
+
+## Engineering results
+
+Voltage and current graphs, charge/discharge extrema, C-rate, unserved and curtailed energy, residual and SOC reserve time. Export CSV from this tab.
 
 ## Hardware lab
 

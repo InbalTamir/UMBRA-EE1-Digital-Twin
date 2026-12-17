@@ -1,10 +1,29 @@
 # UMBRA-EE1-Digital-Twin
 Mission-Energy Digital Twin for UMBRA-3 | Tel Aviv University EE Capstone Project 3646
 
+## Run the latest GUI — V0.3 | 17 Dec 2026
+
+This is the current shared dashboard. The main branch is the single entry point; prior versions remain in Git history.
+
+**Windows (no Git required):**
+1. [Download the main branch ZIP](https://github.com/InbalTamir/UMBRA-EE1-Digital-Twin/archive/refs/heads/main.zip), extract the entire folder.
+2. Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/) if needed.
+3. Double-click `START_GUI.bat`. The dashboard opens locally in your browser at http://127.0.0.1:8050. Keep the terminal open; Ctrl+C stops the server.
+
+Alternatively, from the repository root run `py python/gui/app.py` (Windows) or `python3 python/gui/app.py` (macOS/Linux).
+
+- **Mission simulator:** change the scenario and parameters; set PV area to zero for a no-PV run. Optional no-PV overlay, engineering diagnostics and export.
+- **Weather & scenarios:** compare days in April, June, August and December; inspect irradiance, temperature, wind and cloud cover.
+- **Engineering results:** voltage, current, detailed battery/energy metrics and CSV export.
+- **Hardware lab:** synthetic 1 Hz demonstration and read-only serial interface; actual sensors and calibration are still pending.
+
+No MATLAB, pip packages, or internet connection required for the included SIL and demo. Real USB telemetry optionally requires `py -m pip install pyserial`. See [GUI instructions](python/gui/README.md) and [HIL telemetry protocol](python/gui/HIL_PROTOCOL.md). Results are preliminary, not flight qualification.
+
 ## Shared PDR baseline — 2026-12-05
-SCN-02 is the current preliminary mission screening workflow. Results are simulated with mock parameters, not validated flight or hardware limits.
+SCN-02 is the short-mission preliminary regression workflow; SCN-01 is the 24-hour mission reference. Results are simulated with mock parameters, not validated flight or hardware limits.
 
 ## Repository map
+- `python/gui/`: current interactive SIL and HIL dashboard.
 - `config/`: baseline workbook.
 - `data/weather/`: weather inputs.
 - `models/`: reusable PV and battery models and weather acquisition.
@@ -27,6 +46,7 @@ Each script is a separate run. Preserve SCN-01 as a synthetic regression case. E
 - `data/weather/weather_worstcase_5dec26.csv` (renamed winter input)
 - `data/weather/weather_nominal_20apr26_24h.csv`
 - `data/weather/weather_sunny_01aug26_24h.csv`
+- `data/weather/weather_june_21jun26_24h.csv` (ERA5 reanalysis snapshot and source JSON; GUI)
 
 Use local timestamps for departure alignment. Archive weather is modeled historical data, not necessarily direct measurements. No need to fetch weather again to run the existing simulations.
 

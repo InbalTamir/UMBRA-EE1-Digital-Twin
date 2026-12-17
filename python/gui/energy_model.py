@@ -160,14 +160,22 @@ def simulate(raw, solar=True):
         source=WEATHER[p["weather"]], date=rows[0]["Time_Local"][:10],
         source_quality=rows[0]["GHI_Source"])
 
+def weather_point(p,i,r):
+    ghi=float(r["GHI_Wm2"])
+    air=float(r["Temp_C"])
+    wind=float(r["Wind_ms"])
+    poa=plane_irradiance(ghi*p["irradiance"],r["Time_UTC"],p["tilt"])
+    cell=air+poa/(800/(45-20)-6.84+6.84*wind)
+    return dict(t=i,ghi=ghi,temp=air,wind=wind,cloud=float(r["Cloud_Pct"]),
+        wind_dir=float(r["Wind_Dir"]),poa=poa,cell_temp=cell)
+
 def compare(raw):
     p=parameters(raw)
     no_pv=dict(p,mass=p["mass"]-p["pv_mass"],pv_mass=0)
     rows=weather(p)
     return dict(parameters=p, solar=simulate(p,True), no_solar=simulate(no_pv,False),
         no_solar_mass_kg=no_pv["mass"],
-        weather_trace=[dict(t=i,ghi=float(r["GHI_Wm2"]),temp=float(r["Temp_C"]),
-            wind=float(r["Wind_ms"]),cloud=float(r["Cloud_Pct"])) for i,r in enumerate(rows)],
+        weather_trace=[weather_point(p,i,r) for i,r in enumerate(rows)],
         durations_s=[p["takeoff_s"],p["climb_s"],DURATION-sum(p[k] for k in ("takeoff_s","climb_s","glide_s","landing_s")),p["glide_s"],p["landing_s"]])
 
 def compare_seasons(raw):
