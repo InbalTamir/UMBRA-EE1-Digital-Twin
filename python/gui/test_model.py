@@ -1,4 +1,7 @@
 import csv
+import json
+from weather_import import convert
+from hil import validate,derive
 import unittest
 from energy_model import ROOT,compare,simulate
 class TestModel(unittest.TestCase):
@@ -22,6 +25,27 @@ class TestModel(unittest.TestCase):
     def test_area_zero(self):
         r=compare({"area":0})
         self.assertAlmostEqual(r["solar"]["metrics"]["min_soc"],r["no_solar"]["metrics"]["min_soc"])
+    def test_mass_adjustment(self):
+        r=compare({"pv_mass":.5})
+        self.assertAlmostEqual(r["no_solar_mass_kg"],7.5)
+        self.assertLess(r["no_solar"]["metrics"]["cruise_w"],r["solar"]["metrics"]["cruise_w"])
+        self.assertGreater(r["no_solar"]["metrics"]["reserve_time"],compare({})["no_solar"]["metrics"]["reserve_time"])
+    def test_june(self):
+        with (ROOT/"data/weather/weather_june_21jun26_source.json").open() as f:
+            rows=convert(json.load(f)["response"])
+        self.assertEqual(len(rows),24)
+        self.assertEqual(rows[0]["Time_Local"],"2026-06-21 00:00:00")
+        r=compare({"weather":"june"})
+        self.assertEqual(r["solar"]["date"],"2026-06-21")
+        self.assertGreater(r["solar"]["metrics"]["pv_wh"],0)
+        self.assertLess(abs(r["solar"]["metrics"]["residual_wh"]),1e-5)
+    def test_hil(self):
+        d=derive(validate({"seq":1,"pv_voltage_v":16,"pv_current_a":.5,"irradiance_w_m2":500,"panel_temp_c":25}))
+        self.assertEqual(d["pv_w"],8)
+        self.assertEqual(d["predicted_pv_w"],10)
+        self.assertEqual(d["pv_error_w"],-2)
+        self.assertIsNone(d["battery_w"])
+        with self.assertRaises(ValueError):validate({"seq":2,"pv_voltage_v":-1})
     def test_invalid(self):
         with self.assertRaises(ValueError): simulate({"mass":-1})
 if __name__=="__main__": unittest.main()

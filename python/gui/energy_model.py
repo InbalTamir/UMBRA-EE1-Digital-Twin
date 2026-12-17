@@ -10,20 +10,26 @@ import math
 import json
 from datetime import datetime
 from pathlib import Path
+from weather_import import JUNE_FILE, june_path
 
 ROOT = Path(__file__).resolve().parents[2]
 WEATHER = {
     "spring": "weather_nominal_20apr26_24h.csv",
     "summer": "weather_sunny_01aug26_24h.csv",
     "winter": "weather_worstcase_5dec26.csv",
+    "june": JUNE_FILE.name,
 }
 DEFAULTS = dict(weather="spring", mode="stress", capacity=700, area=.65,
     pv_eff=.35, mppt=.95, mass=8, speed=14, ld=22, prop_eff=.8,
-    aux=5, initial=100, irradiance=1, tilt=0)
+    aux=5, initial=100, irradiance=1, tilt=0, pv_mass=0,
+    takeoff_s=30, climb_s=120, glide_s=120, landing_s=60,
+    takeoff_w=900, climb_w=500, glide_w=0, landing_w=100)
 RANGES = dict(capacity=(100,1500), area=(0,1.5), pv_eff=(.1,.5),
     mppt=(.5,1), mass=(5,12), speed=(8,25), ld=(8,35),
     prop_eff=(.4,.95), aux=(0,60), initial=(20,100),
-    irradiance=(0,1.5), tilt=(0,60))
+    irradiance=(0,1.5), tilt=(0,60), pv_mass=(0,3),
+    takeoff_s=(1,3600), climb_s=(1,3600), glide_s=(1,3600), landing_s=(1,3600),
+    takeoff_w=(0,1500), climb_w=(0,1500), glide_w=(0,1500), landing_w=(0,1500))
 RESERVE=20.0
 DT=1
 DURATION=86400
@@ -39,10 +45,15 @@ def parameters(raw):
         if not math.isfinite(val) or not lo <= val <= hi:
             raise ValueError(f"{k} must be between {lo} and {hi}")
         p[k]=val
+    if p["mass"]-p["pv_mass"]<5: raise ValueError("No-PV mass must be at least 5 kg within the current model range")
+    for k in ("takeoff_s","climb_s","glide_s","landing_s"):
+        if p[k]!=int(p[k]): raise ValueError("Phase durations must be whole seconds")
     return p
 
 def weather(p):
-    with (ROOT/"data"/"weather"/WEATHER[p["weather"]]).open(newline="", encoding="utf-8-sig") as f:
+    path=june_path() if p["weather"]=="june" else ROOT/"data"/"weather"/WEATHER[p["weather"]]
+    if not path.exists(): raise ValueError("June archive is not imported. Use Import June weather in Weather & scenarios.")
+    with path.open(newline="", encoding="utf-8-sig") as f:
         rows=list(csv.DictReader(f))
     if len(rows)!=24 or any(float(r["Time_Hours"])!=i for i,r in enumerate(rows)):
         raise ValueError("Expected exactly 24 consecutive hourly samples")
@@ -87,11 +98,9 @@ def simulate(raw, solar=True):
     p=parameters(raw)
     rows=weather(p)
     pv=pv_profile(p,rows) if solar else [0.0]*24
-    with (ROOT/"scenarios"/"SCN-02_PDR_Parametric.json").open(encoding="utf-8") as f:
-        phases=json.load(f)["phases"]
-    durations=[int(x["duration_s"]) for x in phases]
-    durations[2]=DURATION-sum(durations[i] for i in (0,1,3,4))
-    prop=[float(x["propulsion_W"][0]) for x in phases]
+    durations=[int(p["takeoff_s"]),int(p["climb_s"]),0,int(p["glide_s"]),int(p["landing_s"])]
+    durations[2]=DURATION-sum(durations)
+    prop=[p["takeoff_w"],p["climb_w"],0,p["glide_w"],p["landing_w"]]
     prop[2]=p["mass"]*9.81*p["speed"]/(p["ld"]*p["prop_eff"])
     load=[w*(1.05 if p["mode"]=="stress" else 1)+p["aux"] for w in prop]
     q=p["capacity"]/21.6*3600
@@ -153,4 +162,19 @@ def simulate(raw, solar=True):
 
 def compare(raw):
     p=parameters(raw)
-    return dict(parameters=p, solar=simulate(p,True), no_solar=simulate(p,False))
+    no_pv=dict(p,mass=p["mass"]-p["pv_mass"],pv_mass=0)
+    rows=weather(p)
+    return dict(parameters=p, solar=simulate(p,True), no_solar=simulate(no_pv,False),
+        no_solar_mass_kg=no_pv["mass"],
+        weather_trace=[dict(t=i,ghi=float(r["GHI_Wm2"]),temp=float(r["Temp_C"]),
+            wind=float(r["Wind_ms"]),cloud=float(r["Cloud_Pct"])) for i,r in enumerate(rows)],
+        durations_s=[p["takeoff_s"],p["climb_s"],DURATION-sum(p[k] for k in ("takeoff_s","climb_s","glide_s","landing_s")),p["glide_s"],p["landing_s"]])
+
+def compare_seasons(raw):
+    results=[]
+    for season in WEATHER:
+        if season=="june" and not june_path().exists(): continue
+        r=compare(dict(raw,weather=season))
+        results.append(dict(weather=season,date=r["solar"]["date"],solar=r["solar"]["metrics"],
+            no_solar=r["no_solar"]["metrics"]))
+    return results
