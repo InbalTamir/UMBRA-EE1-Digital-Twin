@@ -1,12 +1,104 @@
 {
   "date": "2026-12-22",
   "status": "Working inputs received from project groups; not a released aircraft baseline",
-  "battery": {"series_cells": 6, "nominal_bus_v": [21.6, 22.3], "operating_bus_v": [18, 25.2], "energy_wh": [350, 450], "candidate_cell_counts": [24, 30]},
-  "wing": {"airfoil": "SD7037", "planform": "Tapered", "span_m": 3, "area_m2": 0.9, "root_chord_mm": 400, "mid_chord_mm": 300, "tip_chord_mm": 200, "outer_dihedral_deg": 3, "tip_twist_deg": -2, "relative_thickness_pct": 9.2, "studied_speeds_m_s": [12, 15, 17], "analysis_mass_kg": 7.5, "analysis_speed_m_s": 15, "wing_only_ld": 31.021, "wing_only_drag_n": 2.372, "wing_only_aero_w": 35.577, "max_bending_moment_nm": 23.046, "angle_of_attack_deg": 4.012},
-  "propulsion": {"motor_family": "T-Motor AT4120 KV500", "approx_motor_mass_kg": 0.3, "esc_proposed_continuous_a": 80, "esc_proposed_peak_a": 100, "propeller_example": "15 x 8", "reported_static_thrust_kgf": [1.22, 4.7]},
-  "panel": {"model": "DOKIO DFSP-100M", "rated_w": 100, "rated_tolerance_pct": 3, "vmp_v": 18, "imp_a": 5.56, "voc_v": 22.5, "isc_a": 5.81, "length_mm": 1180, "width_mm": 540, "mass_kg": 1.1, "gross_area_m2": 0.6372, "gross_stc_eff_pct": 15.69365976145637, "stc_irradiance_w_m2": 1000, "stc_cell_temp_c": 25, "stc_air_mass": 1.5},
+  "battery": {
+    "series_cells": 6,
+    "nominal_bus_v": [
+      21.6,
+      22.3
+    ],
+    "operating_bus_v": [
+      18,
+      25.2
+    ],
+    "energy_wh": [
+      350,
+      450
+    ],
+    "candidate_cell_counts": [
+      24,
+      30
+    ]
+  },
+  "wing": {
+    "airfoil": "SD7037",
+    "planform": "Tapered",
+    "span_m": 3,
+    "area_m2": 0.9,
+    "root_chord_mm": 400,
+    "mid_chord_mm": 300,
+    "tip_chord_mm": 200,
+    "outer_dihedral_deg": 3,
+    "tip_twist_deg": -2,
+    "relative_thickness_pct": 9.2,
+    "studied_speeds_m_s": [
+      12,
+      15,
+      17
+    ],
+    "analysis_mass_kg": 7.5,
+    "analysis_speed_m_s": 15,
+    "wing_only_ld": 31.021,
+    "wing_only_drag_n": 2.372,
+    "wing_only_aero_w": 35.577,
+    "max_bending_moment_nm": 23.046,
+    "angle_of_attack_deg": 4.012
+  },
+  "propulsion": {
+    "motor_family": "T-Motor AT4120 KV500",
+    "approx_motor_mass_kg": 0.3,
+    "esc_proposed_continuous_a": 80,
+    "esc_proposed_peak_a": 100,
+    "propeller_example": "15 x 8",
+    "reported_static_thrust_kgf": [
+      1.22,
+      4.7
+    ]
+  },
+  "panel": {
+    "model": "DOKIO DFSP-100M",
+    "rated_w": 100,
+    "rated_tolerance_pct": 3,
+    "vmp_v": 18,
+    "imp_a": 5.56,
+    "voc_v": 22.5,
+    "isc_a": 5.81,
+    "length_mm": 1180,
+    "width_mm": 540,
+    "mass_kg": 1.1,
+    "gross_area_m2": 0.6372,
+    "gross_stc_eff_pct": 15.69365976145637,
+    "stc_irradiance_w_m2": 1000,
+    "stc_cell_temp_c": 25,
+    "stc_air_mass": 1.5
+  },
   "presets": {
-    "pdr": {"label": "PDR working case", "description": "400 Wh midpoint, 7.5 kg and 15 m/s from ME-1 analysis. Aircraft L/D 22 and PV parameters are still assumptions.", "overrides": {"capacity":400, "mass":7.5, "speed":15}},
-    "candidate": {"label": "Candidate A (700 Wh)", "description": "Previous modeled design sensitivity; 700 Wh is outside the shared PDR range. Retained for MATLAB regression.", "overrides": {}}
+    "demo": {
+      "label": "June demonstration – 450 Wh",
+      "description": "Preliminary sensitivity, not approved aircraft performance: 0.90 m² PV, wing-only L/D=31.0 used as a proxy, assumed 85% propulsion and 35% PV efficiency. 450 Wh is within the shared battery range.",
+      "overrides": {
+        "weather": "june",
+        "capacity": 450,
+        "area": 0.9,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 31,
+        "prop_eff": 0.85
+      }
+    },
+    "pdr": {
+      "label": "PDR working case",
+      "description": "400 Wh midpoint, 7.5 kg and 15 m/s from ME-1 analysis. Aircraft L/D 22 and PV parameters are still assumptions.",
+      "overrides": {
+        "capacity": 400,
+        "mass": 7.5,
+        "speed": 15
+      }
+    },
+    "candidate": {
+      "label": "Candidate A (700 Wh)",
+      "description": "Previous modeled design sensitivity; 700 Wh is outside the shared PDR range. Retained for MATLAB regression.",
+      "overrides": {}
+    }
   }
 }

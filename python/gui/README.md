@@ -1,4 +1,4 @@
-# UMBRA EE-1 Energy Digital Twin GUI — V0.4 (2026-12-22)
+# UMBRA EE-1 Energy Digital Twin GUI — V0.4.1 (2026-12-22)
 
 Download the latest main branch ZIP or clone it. On Windows double-click `START_GUI.bat` in the extracted repository, or start from repository root in Git Bash:
 
@@ -26,6 +26,7 @@ Use Ctrl+0 in the browser to restore normal zoom. Optional serial support:
   time to 20% SOC, energy production, demand, unmet and curtailed energy.
   A result of ≥24 h is a censored bound, not an exact flight endurance.
 - Export sampled traces, not all 86,400 model steps.
+- Startup opens the June demonstration (450 Wh, 0.90 m² PV, 7.5 kg, 15 m/s, wing-only L/D proxy 31.0, assumed 85% propulsion efficiency and 35% PV efficiency, Stress). The modeled minimum SOC is 26.47%. This is a sensitivity, not an approved aircraft configuration. The 400 Wh PDR and previous Candidate A remain selectable.
 - The PDR working preset is 400 Wh (midpoint of 350–450 Wh), 7.5 kg,
   15 m/s; whole-aircraft L/D=22, PV area and efficiency remain assumptions.
   Candidate A (700 Wh) preserves prior modeled design and MATLAB regression.

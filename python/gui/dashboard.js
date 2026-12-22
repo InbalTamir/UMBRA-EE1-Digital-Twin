@@ -131,6 +131,8 @@ function preset(key){
  const values=design.presets[key];
  for(const d of defs){$(d[0]).value=values[d[0]];$(d[0]).dispatchEvent(new Event('input'))}
  $('mode').value=values.mode;
+ const selectedWeather=$('weather').querySelector('[value='+values.weather+']');
+ $('weather').value=selectedWeather&&!selectedWeather.disabled?values.weather:'spring';
  $('preset').value=key;$('preset-note').textContent=design.inputs.presets[key].description;
  applyingPreset=false;schedule();
 }
@@ -220,7 +222,7 @@ function showAircraft(d){
  const {battery:b,wing:w,propulsion:m,panel:p}=d.inputs;
  const card=(title,rows,note)=>'<div class="panel"><h2>'+title+'</h2><dl>'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p class="tip">'+note+'</p></div>';
  $('aircraft-facts').innerHTML=
-  card('Battery and electrical bus', [['Bus topology',b.series_cells+'S'],['Energy range',b.energy_wh.join('–')+' Wh'],['Nominal voltage',b.nominal_bus_v.join('–')+' V'],['Operating voltage',b.operating_bus_v.join('–')+' V'],['Pack options',b.candidate_cell_counts.join(' / ')+' cells'],['Working case','400 Wh']], 'The 400 Wh preset is the midpoint of the received range, not a measured pack. Original Candidate A (700 Wh) is retained as a sensitivity only.')+
+  card('Battery and electrical bus', [['Bus topology',b.series_cells+'S'],['Energy range',b.energy_wh.join('–')+' Wh'],['Nominal voltage',b.nominal_bus_v.join('–')+' V'],['Operating voltage',b.operating_bus_v.join('–')+' V'],['Pack options',b.candidate_cell_counts.join(' / ')+' cells'],['PDR working case','400 Wh'],['Demo sensitivity','450 Wh']], 'The 400 Wh preset is the midpoint of the received range, not a measured pack. Original Candidate A (700 Wh) is retained as a sensitivity only.')+
   card('ME-1 · wing geometry', [['Airfoil',w.airfoil],['Span',w.span_m+' m'],['Wing area',w.area_m2.toFixed(2)+' m²'],['Root / mid / tip chord',[w.root_chord_mm,w.mid_chord_mm,w.tip_chord_mm].join(' / ')+' mm'],['Outer dihedral',w.outer_dihedral_deg+'°'],['Tip twist',w.tip_twist_deg+'°'],['Relative thickness',w.relative_thickness_pct+'%'],['Planform',w.planform]], 'Total wing planform is not the usable PV collection area; 0.65 m² is still a model assumption.')+
   card('ME-1 · wing-only analysis', [['Analysis mass',w.analysis_mass_kg+' kg'],['Selected study speed',w.analysis_speed_m_s+' m/s'],['Wing L/D',w.wing_only_ld.toFixed(3)],['Wing drag',w.wing_only_drag_n+' N'],['Wing aerodynamic power',w.wing_only_aero_w+' W'],['Angle of attack',w.angle_of_attack_deg+'°'],['Tested speeds',w.studied_speeds_m_s.join(' / ')+' m/s'],['Max bending moment',w.max_bending_moment_nm+' N·m']], 'The study excludes fuselage, tail and trim drag. We use the mass and speed as a preliminary case; whole-aircraft L/D remains 22 (assumed).')+
   card('ME-3 · propulsion candidates', [['Motor family',m.motor_family],['Approx. motor mass',m.approx_motor_mass_kg+' kg'],['Proposed ESC continuous',m.esc_proposed_continuous_a+' A'],['Proposed ESC peak',m.esc_proposed_peak_a+' A'],['Propeller example',m.propeller_example],['Reported static thrust',m.reported_static_thrust_kgf.join('–')+' kgf']], 'Component candidates, not confirmed selections. Static thrust does not establish cruise electrical power. Propulsion efficiency and phase powers remain provisional.')+
@@ -228,7 +230,7 @@ function showAircraft(d){
   card('PV integration · open decision', [['Module width',p.width_mm+' mm'],['Max wing chord',w.root_chord_mm+' mm'],['Panel MPP voltage',p.vmp_v+' V'],['6S full voltage',b.operating_bus_v[1]+' V']], 'The 540 mm module exceeds even the wing root chord in the intended spanwise layout. Panel MPP voltage is below the full bus voltage. Confirm bench-only use, cell specifications, permitted bending and compatible lab-approved charge conversion before committing to a design.');
 }
 async function start(){
- try{const res=await fetch('/api/design');if(!res.ok)throw Error('Aircraft input configuration unavailable');design=await res.json();showAircraft(design);await juneStatus();ready=true;preset('pdr')}
+ try{const res=await fetch('/api/design');if(!res.ok)throw Error('Aircraft input configuration unavailable');design=await res.json();showAircraft(design);await juneStatus();ready=true;preset('demo')}
  catch(e){$('runstatus').textContent=e.message;$('preset-note').textContent='Configuration unavailable; check terminal.';$('run').disabled=true}
 }
 start();

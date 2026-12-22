@@ -45,12 +45,12 @@ input[type=range]{height:15px}
 @media(max-width:720px){.layout{display:block}nav{position:static;gap:0;padding:0 6px}.tab{font-size:12px;padding:10px 8px}.fact-grid dl{grid-template-columns:1fr 1fr}main{padding:12px}.source-box{font-size:12px}}
 </style></head>
 <body>
-<header><div class="brand"><div class="brandmark">U</div><div><h1>UMBRA / EE-1</h1><small>Mission Energy Digital Twin</small></div></div><span class="version">V0.4 · 22 Dec 2026</span></header>
+<header><div class="brand"><div class="brandmark">U</div><div><h1>UMBRA / EE-1</h1><small>Mission Energy Digital Twin</small></div></div><span class="version">V0.4.1 · 22 Dec 2026</span></header>
 <nav aria-label="Dashboard views"><button class="tab active" data-tab="mission">Mission simulator</button><button class="tab" data-tab="weather">Weather</button><button class="tab" data-tab="engineering">Electrical results</button><button class="tab" data-tab="aircraft">Aircraft data</button><button class="tab" data-tab="hil">Hardware lab</button></nav>
 <div class="layout" id="mission-layout">
 <aside>
 <h2>Mission inputs</h2><p class="tip">Change values to see their effect on the mission.</p>
-<div class="field"><label for="preset">Starting configuration</label><select id="preset"><option value="pdr">PDR working case · 400 Wh</option><option value="candidate">Previous Candidate A · 700 Wh</option><option value="custom">Custom inputs</option></select><div class="source-box" id="preset-note">Loading working inputs…</div></div>
+<div class="field"><label for="preset">Starting configuration</label><select id="preset"><option value="demo">June demonstration · 450 Wh</option><option value="pdr">PDR working case · 400 Wh</option><option value="candidate">Previous Candidate A · 700 Wh</option><option value="custom">Custom inputs</option></select><div class="source-box" id="preset-note">Loading working inputs…</div></div>
 <div class="field"><label for="weather">Weather day</label><select id="weather"><option value="spring">20 Apr · Spring</option><option value="june" disabled>21 Jun · June</option><option value="summer">1 Aug · Summer</option><option value="winter">5 Dec · Winter</option></select></div>
 <div class="quick-label"><h3>Solar and battery</h3><button id="zero-pv" type="button">Set PV to 0</button></div><div id="solar-controls"></div><p class="tip">Set area to 0 for no solar. Usable PV area is not the full wing area (0.90 m²).</p>
 <h3 class="group-title">Aircraft</h3><div id="air-controls"></div>

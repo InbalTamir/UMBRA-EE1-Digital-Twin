@@ -59,6 +59,17 @@ class TestModel(unittest.TestCase):
         self.assertFalse(r["solar"]["metrics"]["passed"])
         self.assertAlmostEqual(r["solar"]["metrics"]["violation_time"],4.2755555556,places=6)
         self.assertLess(abs(r["solar"]["metrics"]["residual_wh"]),1e-5)
+    def test_demo_preset(self):
+        p=PRESETS['demo']
+        self.assertEqual(p['capacity'],450)
+        self.assertEqual(p['weather'],'june')
+        self.assertEqual(p['area'],.9)
+        for w in ('june','spring','summer'):
+            m=simulate(dict(p,weather=w))['metrics']
+            self.assertTrue(m['passed'])
+            self.assertGreaterEqual(m['min_soc'],20)
+            self.assertLess(abs(m['residual_wh']),1e-5)
+        self.assertAlmostEqual(simulate(p)['metrics']['min_soc'],26.4678402487,places=6)
     def test_invalid(self):
         with self.assertRaises(ValueError): simulate({"mass":-1})
 if __name__=="__main__": unittest.main()

@@ -1,7 +1,7 @@
 # UMBRA-EE1-Digital-Twin
 Mission-Energy Digital Twin for UMBRA-3 | Tel Aviv University EE Capstone Project 3646
 
-## Run the latest GUI — V0.4 | 22 Dec 2026
+## Run the latest GUI — V0.4.1 | 22 Dec 2026
 
 This is the current shared dashboard. The main branch is the single entry point; prior versions remain in Git history.
 
@@ -18,7 +18,7 @@ Alternatively, from the repository root run `py python/gui/app.py` (Windows) or 
 - **Aircraft data:** group-provided battery, wing, propulsion and PV nameplate; explicit assumptions and open interface questions.
 - **Hardware lab:** synthetic 1 Hz demonstration and read-only serial interface; actual sensors and calibration are still pending.
 
-The default PDR working case uses 400 Wh, 7.5 kg and 15 m/s; the previous 700 Wh Candidate A remains a separately labeled design sensitivity. See the [dated group input register and rerun results](docs/EE1_Group_Inputs_2026-12-22.md). The prior MATLAB model assumptions and regression evidence were preserved.
+The initial GUI opens a June demonstration sensitivity (450 Wh, PV 0.90 m², 7.5 kg, 15 m/s, wing-only L/D proxy 31.0, assumed 85% propulsion and 35% PV efficiency). The 400 Wh PDR working case remains selectable; the previous 700 Wh Candidate A remains a separately labeled design sensitivity. See the [dated group input register and rerun results](docs/EE1_Group_Inputs_2026-12-22.md). The prior MATLAB model assumptions and regression evidence were preserved.
 
 No MATLAB, pip packages, or internet connection required for the included SIL and demo. Real USB telemetry optionally requires `py -m pip install pyserial`. See [GUI instructions](python/gui/README.md) and [HIL telemetry protocol](python/gui/HIL_PROTOCOL.md). Results are preliminary, not flight qualification.
 
