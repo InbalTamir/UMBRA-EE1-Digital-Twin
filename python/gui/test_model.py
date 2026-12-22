@@ -3,7 +3,7 @@ import json
 from weather_import import convert
 from hil import validate,derive
 import unittest
-from energy_model import ROOT,compare,simulate
+from energy_model import ROOT,compare,simulate,PRESETS,AIRCRAFT_INPUTS
 class TestModel(unittest.TestCase):
     def test_matlab_candidate(self):
         path=ROOT/"results"/"SCN01_24h_Candidate_Thevenin.csv"
@@ -46,6 +46,19 @@ class TestModel(unittest.TestCase):
         self.assertEqual(d["pv_error_w"],-2)
         self.assertIsNone(d["battery_w"])
         with self.assertRaises(ValueError):validate({"seq":2,"pv_voltage_v":-1})
+    def test_group_inputs(self):
+        self.assertEqual(PRESETS["pdr"]["capacity"],400)
+        self.assertEqual(PRESETS["pdr"]["mass"],7.5)
+        self.assertEqual(PRESETS["pdr"]["speed"],15)
+        self.assertEqual(PRESETS["pdr"]["ld"],22)
+        self.assertEqual(PRESETS["candidate"]["capacity"],700)
+        panel=AIRCRAFT_INPUTS["panel"]
+        self.assertAlmostEqual(panel["gross_stc_eff_pct"],100/(1000*panel["gross_area_m2"])*100)
+        self.assertGreater(panel["width_mm"],AIRCRAFT_INPUTS["wing"]["root_chord_mm"])
+        r=compare(dict(PRESETS["pdr"],weather="june"))
+        self.assertFalse(r["solar"]["metrics"]["passed"])
+        self.assertAlmostEqual(r["solar"]["metrics"]["violation_time"],4.2755555556,places=6)
+        self.assertLess(abs(r["solar"]["metrics"]["residual_wh"]),1e-5)
     def test_invalid(self):
         with self.assertRaises(ValueError): simulate({"mass":-1})
 if __name__=="__main__": unittest.main()

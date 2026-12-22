@@ -1,7 +1,7 @@
 # UMBRA-EE1-Digital-Twin
 Mission-Energy Digital Twin for UMBRA-3 | Tel Aviv University EE Capstone Project 3646
 
-## Run the latest GUI — V0.3 | 17 Dec 2026
+## Run the latest GUI — V0.4 | 22 Dec 2026
 
 This is the current shared dashboard. The main branch is the single entry point; prior versions remain in Git history.
 
@@ -13,9 +13,12 @@ This is the current shared dashboard. The main branch is the single entry point;
 Alternatively, from the repository root run `py python/gui/app.py` (Windows) or `python3 python/gui/app.py` (macOS/Linux).
 
 - **Mission simulator:** change the scenario and parameters; set PV area to zero for a no-PV run. Optional no-PV overlay, engineering diagnostics and export.
-- **Weather & scenarios:** compare days in April, June, August and December; inspect irradiance, temperature, wind and cloud cover.
-- **Engineering results:** voltage, current, detailed battery/energy metrics and CSV export.
+- **Weather:** compare days in April, June, August and December; inspect irradiance, temperature, wind and cloud cover.
+- **Electrical results:** voltage, current, detailed battery/energy metrics and CSV export.
+- **Aircraft data:** group-provided battery, wing, propulsion and PV nameplate; explicit assumptions and open interface questions.
 - **Hardware lab:** synthetic 1 Hz demonstration and read-only serial interface; actual sensors and calibration are still pending.
+
+The default PDR working case uses 400 Wh, 7.5 kg and 15 m/s; the previous 700 Wh Candidate A remains a separately labeled design sensitivity. See the [dated group input register and rerun results](docs/EE1_Group_Inputs_2026-12-22.md). The prior MATLAB model assumptions and regression evidence were preserved.
 
 No MATLAB, pip packages, or internet connection required for the included SIL and demo. Real USB telemetry optionally requires `py -m pip install pyserial`. See [GUI instructions](python/gui/README.md) and [HIL telemetry protocol](python/gui/HIL_PROTOCOL.md). Results are preliminary, not flight qualification.
 

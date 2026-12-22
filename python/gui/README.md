@@ -1,4 +1,4 @@
-# UMBRA EE-1 Energy Digital Twin GUI — V0.3 (2026-12-17)
+# UMBRA EE-1 Energy Digital Twin GUI — V0.4 (2026-12-22)
 
 Download the latest main branch ZIP or clone it. On Windows double-click `START_GUI.bat` in the extracted repository, or start from repository root in Git Bash:
 
@@ -26,8 +26,10 @@ Use Ctrl+0 in the browser to restore normal zoom. Optional serial support:
   time to 20% SOC, energy production, demand, unmet and curtailed energy.
   A result of ≥24 h is a censored bound, not an exact flight endurance.
 - Export sampled traces, not all 86,400 model steps.
-- Candidate A default reproduces MATLAB results for the original weather
-  data; 400 Wh sensitivity preset is NOT the original baseline mission.
+- The PDR working preset is 400 Wh (midpoint of 350–450 Wh), 7.5 kg,
+  15 m/s; whole-aircraft L/D=22, PV area and efficiency remain assumptions.
+  Candidate A (700 Wh) preserves prior modeled design and MATLAB regression.
+  See Aircraft data and the dated input register.
 
 ## Weather & scenarios
 
@@ -43,13 +45,21 @@ June can be refreshed locally (optional, internet access) via GUI or
 `py python/gui/weather_import.py`; local cache is ignored by Git. The
 committed snapshot works offline and is used unless refreshed.
 
-## Engineering results
+## Electrical results
 
 Voltage and current graphs, charge/discharge extrema, C-rate, unserved and curtailed energy, residual and SOC reserve time. Export CSV from this tab.
 
+## Aircraft data
+
+Received group input register (22 Dec 2026), separates geometry and wing-only
+performance, battery and propulsion candidates, and DOKIO panel nameplate.
+Neither the wing L/D nor the received panel is automatically assumed to be
+the full aircraft configuration. See docs/EE1_Group_Inputs_2026-12-22.md.
+Reproduce dated stress cases: `py python/gui/group_input_screen.py`.
+
 ## Hardware lab
 
-Working 1 Hz labelled synthetic demo and optional read-only USB serial
+Working 1 Hz labelled synthetic demo/display (not validation of the 10 Hz energy acquisition / 100 Hz transient acquisition targets in the equipment specification) and optional read-only USB serial
 ingestion. Live prediction vs incoming raw PV power, battery/load power,
 voltage/current, angle, irradiance and temperatures. Hardware not connected or
 validated. Bench vs aircraft parameters stay separate. See HIL_PROTOCOL.md.

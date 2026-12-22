@@ -5,7 +5,7 @@ import argparse
 import json
 import webbrowser
 import threading
-from energy_model import compare, compare_seasons, DEFAULTS
+from energy_model import compare, compare_seasons, DEFAULTS, AIRCRAFT_INPUTS, PRESETS
 from weather_import import june_path, import_june
 from hil import BENCH
 
@@ -21,6 +21,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=="/": self.send(HTML.read_bytes(),200,"text/html; charset=utf-8")
         elif self.path=="/api/defaults": self.send(json.dumps(DEFAULTS).encode(),200,"application/json")
+        elif self.path=="/api/design": self.send(json.dumps({"inputs":AIRCRAFT_INPUTS,"presets":PRESETS}).encode(),200,"application/json")
         elif self.path=="/api/weather": self.send(json.dumps({"june":june_path().exists()}).encode(),200,"application/json")
         elif self.path=="/api/hil/status": self.send(json.dumps(BENCH.status(),allow_nan=False).encode(),200,"application/json")
         elif self.path=="/dashboard.js": self.send(HTML.with_name("dashboard.js").read_bytes(),200,"text/javascript; charset=utf-8")

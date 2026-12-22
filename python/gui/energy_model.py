@@ -24,6 +24,8 @@ DEFAULTS = dict(weather="spring", mode="stress", capacity=700, area=.65,
     aux=5, initial=100, irradiance=1, tilt=0, pv_mass=0,
     takeoff_s=30, climb_s=120, glide_s=120, landing_s=60,
     takeoff_w=900, climb_w=500, glide_w=0, landing_w=100)
+AIRCRAFT_INPUTS = json.loads(Path(__file__).with_name("aircraft_inputs.json").read_text(encoding="utf-8"))
+PRESETS = {name: dict(DEFAULTS, **info["overrides"]) for name,info in AIRCRAFT_INPUTS["presets"].items()}
 RANGES = dict(capacity=(100,1500), area=(0,1.5), pv_eff=(.1,.5),
     mppt=(.5,1), mass=(5,12), speed=(8,25), ld=(8,35),
     prop_eff=(.4,.95), aux=(0,60), initial=(20,100),
