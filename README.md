@@ -3,6 +3,8 @@ Mission-Energy Digital Twin for UMBRA-3 | Tel Aviv University EE Capstone Projec
 
 ## Run the latest GUI — V0.4.1 | 22 Dec 2026
 
+**[מדריך הפעלה בעברית — GUI Quick Start](docs/GUI_Quick_Start_HE.md)**
+
 This is the current shared dashboard. The main branch is the single entry point; prior versions remain in Git history.
 
 **Windows (no Git required):**
