@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-22",
-  "status": "Working inputs received from project groups; not a released aircraft baseline",
+  "date": "2026-12-30",
+  "status": "PDR working inputs; supplied component candidates, preliminary constraints, and model assumptions remain separate. Not an approved aircraft or flight release.",
   "battery": {
     "series_cells": 6,
     "nominal_bus_v": [
@@ -73,8 +73,358 @@
     "stc_air_mass": 1.5
   },
   "presets": {
+    "ee2_preferred": {
+      "label": "EE-2 preferred · 333 Wh / 40 cells",
+      "category": "A · Current group inputs (conditional)",
+      "description": "EE-2 candidate pack and nominal 40-cell footprint (0.625 m²), 151.2 Wp. 85% effective conversion proxy, L/D 22 assumed. Not a mass-closed aircraft. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 333,
+        "area": 0.625,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 3.5016666666666665
+      }
+    },
+    "ee2_optimistic": {
+      "label": "EE-2 · optimistic wing proxy",
+      "category": "A · Current group inputs (conditional)",
+      "description": "Same EE-2 hardware inputs; optimistic wing-only L/D proxy 31 and 85% propulsion efficiency, not whole-aircraft data. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 333,
+        "area": 0.625,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 31,
+        "prop_eff": 0.85,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 5.063055555555556
+      }
+    },
+    "me2_limit": {
+      "label": "ME-2 area / mass limit · 333 Wh",
+      "category": "A · Current group inputs (conditional)",
+      "description": "ME-2 preliminary 0.60 m² PV and 8 kg limit; 333 Wh EE-2 pack. Installed fit and mass not established. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 333,
+        "area": 0.6,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 8,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 3.2975
+      }
+    },
+    "ee2_no_pv": {
+      "label": "EE-2 · no PV, same mass",
+      "category": "A · Current group inputs (conditional)",
+      "description": "Same modeled aircraft and battery as EE-2 preferred, area set to zero. Isolates energy contribution; does not remove hardware mass. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 333,
+        "area": 0,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 3.5016666666666665
+      }
+    },
+    "baseline_400": {
+      "label": "Baseline 400 Wh · 0.60 m²",
+      "category": "B · Baseline alternatives (not selected hardware)",
+      "description": "Old battery range midpoint and ME-2 area target. Not a selected or measured 400 Wh pack. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 400,
+        "area": 0.6,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 4.275555555555556
+      }
+    },
+    "pack355": {
+      "label": "355 Wh candidate · 0.60 m²",
+      "category": "B · Baseline alternatives (not selected hardware)",
+      "description": "Grepow 6S 16 Ah candidate from 24 Dec comparison, not selected. Pack mass 990 g before additional integration. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 355,
+        "area": 0.6,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 3.7558333333333334
+      }
+    },
+    "upper450_stress": {
+      "label": "450 Wh · 0.60 m² · Stress",
+      "category": "B · Baseline alternatives (not selected hardware)",
+      "description": "Upper baseline battery capacity; ME-2 area target; optimistic L/D 31 / propulsion 85%. 24.2% cell-footprint equivalent; 85% conversion proxy. No approved 450 Wh pack. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 450,
+        "area": 0.6,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 31,
+        "prop_eff": 0.85,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 18.35734153359044,
+        "violation_time": 7.637222222222222
+      }
+    },
+    "upper450_reference": {
+      "label": "450 Wh · 0.60 m² · Reference",
+      "category": "B · Baseline alternatives (not selected hardware)",
+      "description": "Same as upper stress case without the −5% solar / +5% propulsion stress; conditional model result, not a robust or approved design. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "reference",
+        "capacity": 450,
+        "area": 0.6,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 31,
+        "prop_eff": 0.85,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": true,
+        "min_soc": 23.401425185217636,
+        "violation_time": null
+      }
+    },
+    "ofer09": {
+      "label": "0.90 m² · 450 Wh · 24.2%",
+      "category": "C · Design sensitivity only",
+      "description": "Advisor-requested 0.90 m² sensitivity (full planform); not verified usable PV area. Upper baseline hypothetical pack and optimistic wing proxy, not selected hardware. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "june",
+        "mode": "stress",
+        "capacity": 450,
+        "area": 0.9,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 31,
+        "prop_eff": 0.85,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": true,
+        "min_soc": 23.443431204811827,
+        "violation_time": null
+      }
+    },
+    "ee2_winter": {
+      "label": "EE-2 · winter archive",
+      "category": "C · Design sensitivity only",
+      "description": "Same EE-2 preferred configuration on legacy December weather profile; not a winter climatology. All phase powers, whole-aircraft performance, 5 W auxiliary load and battery dynamics remain unvalidated.",
+      "overrides": {
+        "weather": "winter",
+        "mode": "stress",
+        "capacity": 333,
+        "area": 0.625,
+        "pv_eff": 0.242,
+        "mppt": 0.85,
+        "mass": 7.5,
+        "speed": 15,
+        "ld": 22,
+        "prop_eff": 0.8,
+        "aux": 5,
+        "initial": 100,
+        "irradiance": 1,
+        "tilt": 0,
+        "pv_mass": 0,
+        "takeoff_s": 30,
+        "climb_s": 120,
+        "glide_s": 120,
+        "landing_s": 60,
+        "takeoff_w": 900,
+        "climb_w": 500,
+        "glide_w": 0,
+        "landing_w": 100
+      },
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 3.5016666666666665
+      }
+    },
     "demo": {
-      "label": "June demonstration – 450 Wh",
+      "label": "Previous June demo · 450 Wh / 35% PV",
       "description": "Preliminary sensitivity, not approved aircraft performance: 0.90 m² PV, wing-only L/D=31.0 used as a proxy, assumed 85% propulsion and 35% PV efficiency. 450 Wh is within the shared battery range.",
       "overrides": {
         "weather": "june",
@@ -84,21 +434,74 @@
         "speed": 15,
         "ld": 31,
         "prop_eff": 0.85
+      },
+      "category": "D · Historical simulations (sensitivity / regression)",
+      "reference_run": {
+        "passed": true,
+        "min_soc": 26.467840248705244,
+        "violation_time": null
       }
     },
     "pdr": {
-      "label": "PDR working case",
+      "label": "Previous PDR working · 400 Wh",
       "description": "400 Wh midpoint, 7.5 kg and 15 m/s from ME-1 analysis. Aircraft L/D 22 and PV parameters are still assumptions.",
       "overrides": {
         "capacity": 400,
         "mass": 7.5,
         "speed": 15
+      },
+      "category": "D · Historical simulations (sensitivity / regression)",
+      "reference_run": {
+        "passed": false,
+        "min_soc": 0.0,
+        "violation_time": 4.275555555555556
       }
     },
     "candidate": {
       "label": "Candidate A (700 Wh)",
       "description": "Previous modeled design sensitivity; 700 Wh is outside the shared PDR range. Retained for MATLAB regression.",
-      "overrides": {}
+      "overrides": {},
+      "category": "D · Historical simulations (sensitivity / regression)",
+      "reference_run": {
+        "passed": true,
+        "min_soc": 24.326448888565828,
+        "violation_time": null
+      }
     }
+  },
+  "pdr_update": {
+    "source_date": "2026-12-29 / 30",
+    "ee2_pack": "ReadyEdi RE-5C-15000-6S1P",
+    "capacity_wh": 333,
+    "nominal_v": 22.2,
+    "pack_mass_g": 1084,
+    "storage_bms_g": 1501,
+    "storage_allocation_g": 1100,
+    "pv_cells": 40,
+    "cell_model": "Maxeon Gen III (Ne3), 125 mm",
+    "stc_w": 151.2,
+    "mpp_v": 25,
+    "mpp_a": 6.05,
+    "nominal_footprint_m2": 0.625,
+    "nominal_equivalent_eff_pct": 24.2,
+    "solar_mppt_accounted_g": 776.395,
+    "pv_allocation_g": 450,
+    "electrical_accounted_g": 3814.245,
+    "missing_airborne_mass_lines": 8,
+    "me2_pv_target_m2": 0.6,
+    "wing_planform_m2": 0.9,
+    "mass_target_kg": 7.5,
+    "mass_ceiling_kg": 8,
+    "esc_w": 950,
+    "esc_a": 55,
+    "wing_geometry_note": "ME-1 400/200 mm; shared 27 Dec predesign 360/240 mm: reconcile before cell layout.",
+    "sources": [
+      "UMBRA_EE2_BOM_Preferred_v1.5.xlsx (29 Dec)",
+      "UMBRA_EE2_v1.5_A0_Photos.pdf",
+      "ME-2 mass requirements",
+      "UMBRA3_PV_מסמך_לסטודנטים_טבלאות_v3.docx",
+      "UMBRA3_סיכום_מנוע_מצבר_וממשקי_קבוצות (24 Dec)",
+      "UMBRA3_Project_Meeting_30-12-26.pptx"
+    ]
   }
 }
