@@ -1,8 +1,8 @@
 
 const defs=[
-["capacity","Battery energy","Wh",100,1500,25,400,0,"solar"],
-["area","PV area","m²",0,1.5,.01,.65,2,"solar"],
-["pv_eff","PV efficiency","%",.1,.5,.01,.35,0,"eff",100],
+["capacity","Battery energy","Wh",100,1500,1,400,0,"solar"],
+["area","PV area","m²",0,1.5,.001,.65,3,"solar"],
+["pv_eff","PV efficiency","%",.1,.5,.001,.35,1,"eff",100],
 ["mass","Aircraft mass","kg",5,12,.1,7.5,1,"air"],
 ["pv_mass","Mass removed in optional no-PV overlay","kg",0,3,.05,0,2,"advanced"],
 ["prop_eff","Propulsion efficiency","%",.4,.95,.01,.8,0,"eff",100],
@@ -23,16 +23,16 @@ const defs=[
 ["landing_w","Landing propulsion","W",0,1500,1,100,0,"phase"]];
 const $=id=>document.getElementById(id);
 const HELP={
- capacity:"Energy stored at full charge. PDR range: 350–450 Wh.",
+ capacity:"Energy stored at full charge. EE-2 candidate: 333 Wh; earlier baseline: 350–450 Wh.",
  area:"Usable solar collection area, not wing planform. Zero = no PV.",
- pv_eff:"Fraction of sunlight converted to electrical power; not yet measured.",
+ pv_eff:"Cell-footprint equivalent conversion; EE-2 candidate ≈24.2%. Not yet measured.",
  mass:"Total aircraft mass, including payload, battery and PV.",
  pv_mass:"Optional lighter no-PV reference, not automatically the panel mass.",
  prop_eff:"Fraction of electrical propulsion power converted to useful aerodynamic power.",
  aux:"Electrical load for avionics and other non-propulsion systems.",
  speed:"Cruise airspeed; 15 m/s is the current ME-1 analysis point.",
  ld:"Whole-aircraft aerodynamic efficiency. 22 is provisional, not the wing-only 31.021.",
- mppt:"Fraction of panel power delivered after conversion.",
+ mppt:"Fraction of panel power delivered after conversion. 85% in new PDR cases is an effective conversion proxy, not measured MPPT efficiency.",
  initial:"Battery charge at the start of the mission.",
  irradiance:"Scale sunlight for sensitivity tests. 1 = archived weather.",
  tilt:"Fixed south-facing panel tilt approximation, not maneuver telemetry.",
@@ -98,10 +98,10 @@ function renderCharts(){
 function render(r){
  result=r;const a=r.solar.metrics,b=r.no_solar.metrics;
  const w=$('weather').querySelector('[value='+r.parameters.weather+']').textContent;
- $('source').textContent=w+' · '+r.parameters.mode+' · '+fmt(r.parameters.capacity,0)+' Wh · PV '+fmt(r.parameters.area,2)+' m² · '+fmt(r.parameters.mass,1)+' kg';
+ $('source').textContent=w+' · '+r.parameters.mode+' · '+fmt(r.parameters.capacity,0)+' Wh · PV '+fmt(r.parameters.area,3)+' m² · '+fmt(r.parameters.mass,1)+' kg';
  $('engineering-selected').textContent=$('source').textContent;
  $('mission-limit-note').textContent=a.passed?'All modeled constraints held for 24 h. This is not flight validation.':'The trace after the first limit is a what-if energy calculation, not evidence that the aircraft can keep flying.';
- const warnings=[];if(r.parameters.capacity<350||r.parameters.capacity>450)warnings.push('Battery energy outside shared 350–450 Wh range.');if(r.parameters.area>0.9)warnings.push('PV area exceeds the reported 0.90 m² wing planform.');else if(r.parameters.area>=0.85)warnings.push('Near-full wing coverage is not yet demonstrated.');if(r.parameters.area>0)warnings.push('PV area and efficiency remain assumptions.');if(r.parameters.ld!==22)warnings.push('Whole-aircraft L/D has not been verified.');$('design-warning').textContent=warnings.join(' ');
+ const warnings=[];if(r.parameters.capacity<350||r.parameters.capacity>450)warnings.push('Battery energy outside shared 350–450 Wh range.');if(r.parameters.area>0.9)warnings.push('PV area exceeds the reported 0.90 m² wing planform.');else if(r.parameters.area>=0.85)warnings.push('Near-full wing coverage is not yet demonstrated.');if(r.parameters.area>0)warnings.push('Installed active PV area and conversion are not verified.');if(r.parameters.ld!==22)warnings.push('Wing-only L/D proxy is not whole-aircraft performance.');else warnings.push('Whole-aircraft L/D=22 is assumed.');$('design-warning').textContent=warnings.join(' ');
  const pass=$('pass');pass.className='pill '+(a.passed?'green':'red');pass.textContent=a.passed?'24 h screen: PASS':'24 h screen: FAIL';
  val('mission-time',constraintLabel(a),a.passed?'green':'red');val('minSOC',fmt(a.min_soc,1)+'<small> %</small>',a.min_soc>=20?'green':'red');
  val('finalSOC',fmt(a.final_soc,1)+'<small> %</small>');
@@ -126,20 +126,19 @@ async function run(){
  finally{if(seq===latest){$('run').disabled=false;$('results').classList.remove('loading')}}
 }
 function preset(key){
- if(!design||key==='custom')return;
+ if(!design||!design.presets[key]||key==='custom')return;
  applyingPreset=true;
  const values=design.presets[key];
  for(const d of defs){$(d[0]).value=values[d[0]];$(d[0]).dispatchEvent(new Event('input'))}
  $('mode').value=values.mode;
  const selectedWeather=$('weather').querySelector('[value='+values.weather+']');
- $('weather').value=selectedWeather&&!selectedWeather.disabled?values.weather:'spring';
- $('preset').value=key;$('preset-note').textContent=design.inputs.presets[key].description;
+ if(!selectedWeather||selectedWeather.disabled){$('weather').value='spring';$('preset').value='custom';$('preset-note').textContent='June archive unavailable; spring substituted as custom input. Import June to run the selected case.';}else{$('weather').value=values.weather;$('preset').value=key;$('preset-note').textContent=design.inputs.presets[key].description;}
  applyingPreset=false;schedule();
 }
 $('preset').onchange=()=>preset($('preset').value);
 $('zero-pv').onclick=()=>{$('area').value=0;$('area').dispatchEvent(new Event('input'))};
 $('show-reference').onchange=()=>{if(result)renderCharts()};
-$('weather').addEventListener('change',schedule);$('mode').addEventListener('change',()=>{markCustom();schedule()});$('run').addEventListener('click',run);$('fullpower').addEventListener('change',()=>{if(result)renderCharts()});
+$('weather').addEventListener('change',()=>{markCustom();schedule()});$('mode').addEventListener('change',()=>{markCustom();schedule()});$('run').addEventListener('click',run);$('fullpower').addEventListener('change',()=>{if(result)renderCharts()});
 $('download').addEventListener('click',()=>{if(!result)return;let lines=['case,time_h,SOC_pct,voltage_V,current_A,PV_W,demand_W'];for(let k of ($('show-reference').checked?['solar','no_solar']:['solar']))for(let r of result[k].trace)lines.push([k,r.t,r.soc,r.voltage,r.current,r.pv,r.load].join(','));let url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download='SCN01_GUI_trace_sampled.csv';a.click();URL.revokeObjectURL(url)});
 
 async function post(path,body={}){
@@ -171,7 +170,7 @@ async function juneStatus(){
 }
 $('import-june').onclick=async()=>{
  $('import-june').disabled=true;$('june-status').textContent='Downloading verified archive profile…';
- try{await post('/api/import-june');await juneStatus();$('weather').value='june';await run();$('season-status').textContent='June imported. Compare all available days.'}
+ try{await post('/api/import-june');await juneStatus();$('weather').value='june';markCustom();await run();$('season-status').textContent='June imported. Compare all available days.'}
  catch(e){$('june-status').textContent=e.message+' — no substitute profile was generated.'}
  finally{$('import-june').disabled=false}
 };
@@ -219,18 +218,39 @@ setInterval(()=>{if(activePage==='hil')pollHil()},1000);
 $('hil-export').onclick=()=>{if(!hilState?.history.length)return;const keys=Object.keys(hilState.history[0]),rows=[keys.join(','),...hilState.history.map(x=>keys.map(k=>x[k]??'').join(','))];downloadCsv(rows,'EE1_HIL_recent_telemetry.csv')};
 function downloadCsv(rows,name){let url=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 function showAircraft(d){
- const {battery:b,wing:w,propulsion:m,panel:p}=d.inputs;
+ const {battery:b,wing:w,propulsion:m,panel:p,pdr_update:u}=d.inputs;
  const card=(title,rows,note)=>'<div class="panel"><h2>'+title+'</h2><dl>'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p class="tip">'+note+'</p></div>';
  $('aircraft-facts').innerHTML=
+  card('EE-2 · preferred candidate (29 Dec)', [['Battery',u.capacity_wh+' Wh / 6S'],['Pack mass',u.pack_mass_g+' g'],['Storage and BMS',u.storage_bms_g+' g'],['Solar array',u.pv_cells+' cells / '+u.stc_w+' Wp'],['Nominal cell footprint',u.nominal_footprint_m2+' m²'],['MPP',u.mpp_v+' V / '+u.mpp_a+' A'],['ESC candidate limits',u.esc_w+' W / '+u.esc_a+' A']], 'BOM proposal, not validated battery or installed PV. Airborne MPPT remains open. The 25 V MPP is close to 25.2 V pack maximum; qualify charging.')+
+  card('ME-2 · aircraft integration constraints', [['Target / ceiling',u.mass_target_kg+' / '+u.mass_ceiling_kg+' kg'],['PV target / wing planform',u.me2_pv_target_m2+' / '+u.wing_planform_m2+' m²'],['Storage mass allocation',u.storage_allocation_g+' g'],['PV mass allocation',u.pv_allocation_g+' g'],['EE-2 solar group mass',u.solar_mppt_accounted_g.toFixed(0)+' g'],['EE-2 accounted airborne mass',u.electrical_accounted_g.toFixed(0)+' g'],['Missing mass lines',u.missing_airborne_mass_lines]], 'Different BOM scopes: reconcile overlaps and missing items before adding masses. '+u.wing_geometry_note)+
   card('Battery and electrical bus', [['Bus topology',b.series_cells+'S'],['Energy range',b.energy_wh.join('–')+' Wh'],['Nominal voltage',b.nominal_bus_v.join('–')+' V'],['Operating voltage',b.operating_bus_v.join('–')+' V'],['Pack options',b.candidate_cell_counts.join(' / ')+' cells'],['PDR working case','400 Wh'],['Demo sensitivity','450 Wh']], 'The 400 Wh preset is the midpoint of the received range, not a measured pack. Original Candidate A (700 Wh) is retained as a sensitivity only.')+
-  card('ME-1 · wing geometry', [['Airfoil',w.airfoil],['Span',w.span_m+' m'],['Wing area',w.area_m2.toFixed(2)+' m²'],['Root / mid / tip chord',[w.root_chord_mm,w.mid_chord_mm,w.tip_chord_mm].join(' / ')+' mm'],['Outer dihedral',w.outer_dihedral_deg+'°'],['Tip twist',w.tip_twist_deg+'°'],['Relative thickness',w.relative_thickness_pct+'%'],['Planform',w.planform]], 'Total wing planform is not the usable PV collection area; 0.65 m² is still a model assumption.')+
+  card('ME-1 · wing geometry', [['Airfoil',w.airfoil],['Span',w.span_m+' m'],['Wing area',w.area_m2.toFixed(2)+' m²'],['Root / mid / tip chord',[w.root_chord_mm,w.mid_chord_mm,w.tip_chord_mm].join(' / ')+' mm'],['Outer dihedral',w.outer_dihedral_deg+'°'],['Tip twist',w.tip_twist_deg+'°'],['Relative thickness',w.relative_thickness_pct+'%'],['Planform',w.planform]], 'Total wing planform is not the usable PV collection area. ME-2 target ≈0.60 m²; actual installed layout pending.')+
   card('ME-1 · wing-only analysis', [['Analysis mass',w.analysis_mass_kg+' kg'],['Selected study speed',w.analysis_speed_m_s+' m/s'],['Wing L/D',w.wing_only_ld.toFixed(3)],['Wing drag',w.wing_only_drag_n+' N'],['Wing aerodynamic power',w.wing_only_aero_w+' W'],['Angle of attack',w.angle_of_attack_deg+'°'],['Tested speeds',w.studied_speeds_m_s.join(' / ')+' m/s'],['Max bending moment',w.max_bending_moment_nm+' N·m']], 'The study excludes fuselage, tail and trim drag. We use the mass and speed as a preliminary case; whole-aircraft L/D remains 22 (assumed).')+
   card('ME-3 · propulsion candidates', [['Motor family',m.motor_family],['Approx. motor mass',m.approx_motor_mass_kg+' kg'],['Proposed ESC continuous',m.esc_proposed_continuous_a+' A'],['Proposed ESC peak',m.esc_proposed_peak_a+' A'],['Propeller example',m.propeller_example],['Reported static thrust',m.reported_static_thrust_kgf.join('–')+' kgf']], 'Component candidates, not confirmed selections. Static thrust does not establish cruise electrical power. Propulsion efficiency and phase powers remain provisional.')+
   card('PV · received panel nameplate', [['Model',p.model],['Rated power',p.rated_w+' W ±'+p.rated_tolerance_pct+'%'],['Vmp / Imp',p.vmp_v.toFixed(2)+' V / '+p.imp_a+' A'],['Voc / Isc',p.voc_v+' V / '+p.isc_a+' A'],['Dimensions',p.length_mm+' × '+p.width_mm+' mm'],['Net mass',p.mass_kg.toFixed(2)+' kg'],['Gross area',p.gross_area_m2.toFixed(4)+' m²'],['Gross STC efficiency',p.gross_stc_eff_pct.toFixed(1)+'%']], 'Rating is at 1000 W/m² and 25°C, AM1.5. Nameplate efficiency is based on the gross panel area, not bare cells. The aircraft simulation does not assume this panel is installed.')+
   card('PV integration · open decision', [['Module width',p.width_mm+' mm'],['Max wing chord',w.root_chord_mm+' mm'],['Panel MPP voltage',p.vmp_v+' V'],['6S full voltage',b.operating_bus_v[1]+' V']], 'The 540 mm module exceeds even the wing root chord in the intended spanwise layout. Panel MPP voltage is below the full bus voltage. Confirm bench-only use, cell specifications, permitted bending and compatible lab-approved charge conversion before committing to a design.');
 }
+function showCatalog(d){
+ const selector=$('preset');selector.replaceChildren();
+ const groups=new Map();
+ for(const [key,info] of Object.entries(d.inputs.presets)){
+  const category=info.category||'Other';
+  if(!groups.has(category)){const g=document.createElement('optgroup');g.label=category;groups.set(category,g);selector.append(g)}
+  const opt=document.createElement('option');opt.value=key;opt.textContent=info.label;groups.get(category).append(opt);
+ }
+ const custom=document.createElement('option');custom.value='custom';custom.textContent='Custom inputs';selector.append(custom);
+ const tbody=$('pdr-scenario-rows');tbody.replaceChildren();
+ for(const [key,info] of Object.entries(d.inputs.presets)){
+  if(!info.reference_run)continue;
+  const r=info.reference_run,p=d.presets[key],tr=document.createElement('tr');
+  for(const text of [info.label,fmt(p.capacity,0)+' Wh / '+fmt(p.area,3)+' m²',fmt(r.min_soc,1)+'% / '+(r.passed?'PASS':'FAIL'),r.violation_time==null?'≥24 h':fmt(r.violation_time,2)+' h']){
+   const td=document.createElement('td');td.textContent=text;tr.append(td)
+  }
+  const td=document.createElement('td'),b=document.createElement('button');b.textContent='Load';b.onclick=()=>{document.querySelector('[data-tab="mission"]').click();preset(key)};td.append(b);tr.append(td);tbody.append(tr)
+ }
+}
 async function start(){
- try{const res=await fetch('/api/design');if(!res.ok)throw Error('Aircraft input configuration unavailable');design=await res.json();showAircraft(design);await juneStatus();ready=true;preset('demo')}
+ try{const res=await fetch('/api/design');if(!res.ok)throw Error('Aircraft input configuration unavailable');design=await res.json();showAircraft(design);showCatalog(design);await juneStatus();ready=true;preset('ee2_preferred')}
  catch(e){$('runstatus').textContent=e.message;$('preset-note').textContent='Configuration unavailable; check terminal.';$('run').disabled=true}
 }
 start();
