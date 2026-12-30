@@ -1,4 +1,4 @@
-# UMBRA EE-1 Energy Digital Twin GUI — V0.4.1 (2026-12-22)
+# UMBRA EE-1 Energy Digital Twin GUI — V0.5 (2026-12-30)
 
 Download the latest main branch ZIP or clone it. On Windows double-click `START_GUI.bat` in the extracted repository, or start from repository root in Git Bash:
 
@@ -26,11 +26,20 @@ Use Ctrl+0 in the browser to restore normal zoom. Optional serial support:
   time to 20% SOC, energy production, demand, unmet and curtailed energy.
   A result of ≥24 h is a censored bound, not an exact flight endurance.
 - Export sampled traces, not all 86,400 model steps.
-- Startup opens the June demonstration (450 Wh, 0.90 m² PV, 7.5 kg, 15 m/s, wing-only L/D proxy 31.0, assumed 85% propulsion efficiency and 35% PV efficiency, Stress). The modeled minimum SOC is 26.47%. This is a sensitivity, not an approved aircraft configuration. The 400 Wh PDR and previous Candidate A remain selectable.
-- The PDR working preset is 400 Wh (midpoint of 350–450 Wh), 7.5 kg,
-  15 m/s; whole-aircraft L/D=22, PV area and efficiency remain assumptions.
-  Candidate A (700 Wh) preserves prior modeled design and MATLAB regression.
-  See Aircraft data and the dated input register.
+- Startup opens the new EE-2 preferred candidate (333 Wh, nominal 0.625 m²
+  cell footprint, 24.2% equivalent PV efficiency). It fails the preliminary
+  screen at 3.50 h. All flight loads, whole-aircraft L/D and battery parameters
+  remain provisional. 
+- The grouped selector distinguishes current group data, baseline alternatives,
+  design sensitivity and historical simulations. Aircraft data includes a
+  scenario catalog with archived reference runs; select Load to recalculate.
+- 0.60 m² is the ME-2 preliminary PV target; 0.90 m² is wing planform and an
+  advisor-requested sensitivity, not a confirmed active area. 450 Wh is the
+  prior upper baseline alternative, not the preferred 333 Wh pack.
+- 85% conversion is a provisional effective conversion proxy, not measured
+  MPPT efficiency; the existing temperature and stress factors still apply.
+- Historical demo (450 Wh/35% PV) and Candidate A are retained for regression
+  and sensitivity, not current design selections. See the dated PDR report.
 
 ## Weather & scenarios
 
@@ -52,11 +61,11 @@ Voltage and current graphs, charge/discharge extrema, C-rate, unserved and curta
 
 ## Aircraft data
 
-Received group input register (22 Dec 2026), separates geometry and wing-only
+Received group input register (30 Dec 2026), separates EE-2 candidate, ME-2 constraints, geometry and wing-only
 performance, battery and propulsion candidates, and DOKIO panel nameplate.
 Neither the wing L/D nor the received panel is automatically assumed to be
-the full aircraft configuration. See docs/EE1_Group_Inputs_2026-12-22.md.
-Reproduce dated stress cases: `py python/gui/group_input_screen.py`.
+the full aircraft configuration. See docs/EE1_PDR_Review_2026-12-30_HE.md and the previous 22 Dec register.
+Reproduce dated PDR reference cases: `py python/gui/pdr_group_screen.py`. The archived results are tied to the committed weather snapshot (no locally refreshed June cache).
 
 ## Hardware lab
 

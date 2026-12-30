@@ -70,6 +70,22 @@ class TestModel(unittest.TestCase):
             self.assertGreaterEqual(m['min_soc'],20)
             self.assertLess(abs(m['residual_wh']),1e-5)
         self.assertAlmostEqual(simulate(p)['metrics']['min_soc'],26.4678402487,places=6)
+    def test_new_pdr_cases(self):
+        self.assertEqual(PRESETS["ee2_preferred"]["capacity"],333)
+        self.assertEqual(PRESETS["ee2_preferred"]["area"],.625)
+        self.assertEqual(PRESETS["ee2_preferred"]["pv_eff"],.242)
+        self.assertEqual(PRESETS["ee2_preferred"]["mass"],7.5)
+        for key in ("ee2_preferred","ee2_optimistic","me2_limit","ee2_no_pv","baseline_400","pack355","upper450_stress","upper450_reference","ofer09","ee2_winter"):
+            p=PRESETS[key]
+            m=simulate(p)["metrics"]
+            ref=AIRCRAFT_INPUTS["presets"][key]["reference_run"]
+            self.assertEqual(m["passed"],ref["passed"],key)
+            self.assertAlmostEqual(m["min_soc"],ref["min_soc"],places=6)
+            self.assertEqual(m["violation_time"],ref["violation_time"])
+            self.assertLess(abs(m["residual_wh"]),1e-5)
+        self.assertFalse(simulate(PRESETS["ee2_preferred"])["metrics"]["passed"])
+        self.assertTrue(simulate(PRESETS["upper450_reference"])["metrics"]["passed"])
+        self.assertFalse(simulate(PRESETS["upper450_stress"])["metrics"]["passed"])
     def test_invalid(self):
         with self.assertRaises(ValueError): simulate({"mass":-1})
 if __name__=="__main__": unittest.main()
